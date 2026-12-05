@@ -2,7 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="図形と方程式ラボ">
+<meta name="format-detection" content="telephone=no">
 <title>数学II 図形と方程式 ビジュアルラボ（全13タブ完全版）</title>
 <style>
   :root {
@@ -16,28 +22,33 @@
     --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
-    font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh;
+    font-family: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", -apple-system, "Yu Gothic UI", Meiryo, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh; min-height: 100dvh;
     display: flex; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
   }
+  button, input, label { touch-action: manipulation; }
   header {
     background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 12px 16px 0; position: sticky; top: 0; z-index: 50;
+    padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+    position: sticky; top: 0; z-index: 50;
     box-shadow: 0 1px 3px rgba(15,23,42,0.06);
   }
   .h-inner { max-width: 1120px; margin: 0 auto; }
   .brand { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .brand h1 { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
   .badge { font-size: 0.72rem; font-weight: 700; background: var(--indigo-l); color: var(--indigo); border: 1px solid var(--indigo-b); padding: 2px 10px; border-radius: 999px; }
-  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .tabs::-webkit-scrollbar { display: none; }
   .tab-btn {
     flex: 0 0 auto; background: transparent; color: var(--muted); border: none;
-    border-bottom: 3px solid transparent; padding: 9px 12px; font-size: 0.84rem;
+    border-bottom: 3px solid transparent; padding: 10px 12px; min-height: 42px; font-size: 0.84rem;
     font-weight: 700; cursor: pointer; white-space: nowrap; border-radius: 8px 8px 0 0;
-    transition: all 0.15s;
+    transition: all 0.15s; font-family: inherit;
   }
-  .tab-btn:hover { color: var(--indigo); background: var(--subtle); }
+  @media (hover: hover) { .tab-btn:hover { color: var(--indigo); background: var(--subtle); } }
   .tab-btn.active { color: var(--indigo); border-bottom-color: var(--indigo); background: var(--indigo-l); }
 
   main { max-width: 1120px; width: 100%; margin: 0 auto; padding: 16px 16px 24px; flex: 1; }
@@ -60,7 +71,15 @@
     background: #fff; border: 1.5px solid var(--border); border-radius: var(--r-md);
     overflow: hidden; position: relative; touch-action: none;
   }
-  .graph-box canvas, .graph-box svg { width: 100%; height: 100%; display: block; user-select: none; }
+  .graph-box canvas, .graph-box svg { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .g-foot { display: flex; align-items: center; gap: 8px; }
+  .g-foot .legend { flex: 1; }
+  .pin-btn {
+    display: none; flex: 0 0 auto; border: 1px solid var(--border-s); background: var(--surface);
+    color: var(--sub); border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    padding: 6px 10px; min-height: 32px; margin-top: 6px; cursor: pointer; font-family: inherit;
+  }
+  .pin-btn.on { background: var(--indigo-l); color: var(--indigo); border-color: var(--indigo-b); }
   .graph-box svg { position: absolute; inset: 0; }
   .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.8rem; color: var(--sub); justify-content: center; }
   .leg-i { display: flex; align-items: center; gap: 5px; }
@@ -80,24 +99,51 @@
   .mode-btn {
     flex: 1 1 auto; padding: 8px 10px; border: none; border-radius: var(--r-sm);
     background: transparent; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    min-height: 40px; font-family: inherit; line-height: 1.3;
   }
   .mode-btn.active { background: var(--surface); color: var(--indigo); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
   .ctrl { margin-bottom: 12px; }
   .ctrl-lbl { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
   .val-b { font-family: ui-monospace, monospace; background: var(--indigo-l); color: var(--indigo); padding: 1px 8px; border-radius: 6px; border: 1px solid var(--indigo-b); font-size: 0.84rem; }
-  input[type="range"] { width: 100%; accent-color: var(--indigo); cursor: pointer; height: 22px; }
+  /* タッチしやすい大きめスライダー */
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 36px;
+    background: transparent; cursor: pointer; accent-color: var(--indigo); min-width: 0;
+  }
+  input[type="range"]:focus { outline: none; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: #dfe3ec; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -10px;
+    border-radius: 50%; background: #fff; border: 3px solid var(--indigo);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.25);
+  }
+  input[type="range"]::-moz-range-track { height: 8px; border-radius: 999px; background: #dfe3ec; }
+  input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--indigo); }
+  input[type="range"]:active::-webkit-slider-thumb { background: var(--indigo-l); transform: scale(1.1); }
+  .range-row { display: flex; align-items: center; gap: 8px; }
+  .step-btn {
+    flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--border-s); background: var(--surface); color: var(--indigo);
+    font-size: 1.25rem; font-weight: 800; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: inherit;
+  }
+  .step-btn:active { background: var(--indigo-l); }
 
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .btn {
     padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-s);
     background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 700;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    min-height: 36px; transition: background 0.15s;
+    min-height: 40px; transition: background 0.15s; font-family: inherit;
   }
-  .btn:hover { background: var(--subtle); }
   .btn-p { background: var(--indigo); color: #fff; border-color: var(--indigo); }
-  .btn-p:hover { background: #4338ca; }
+  @media (hover: hover) {
+    .btn:hover { background: var(--subtle); }
+    .btn-p:hover { background: #4338ca; }
+  }
+  .btn:active { filter: brightness(0.95); }
   .btn-e { background: var(--emerald-l); color: var(--emerald); border-color: var(--emerald-b); }
   .btn-a { background: var(--amber-l); color: var(--amber); border-color: var(--amber-b); }
 
@@ -140,8 +186,10 @@
   .q-opt {
     text-align: left; padding: 12px 14px; border-radius: var(--r-md); border: 1.5px solid var(--border);
     background: var(--surface); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    color: var(--text); font-family: inherit; min-height: 48px;
   }
-  .q-opt:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-l); }
+  @media (hover: hover) { .q-opt:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-l); } }
+  .q-opt:active:not(:disabled) { background: var(--indigo-l); }
   .q-opt.ok { background: var(--emerald-l); border-color: var(--emerald); color: var(--emerald); }
   .q-opt.ng { background: var(--rose-l); border-color: var(--rose); color: var(--rose); }
   .q-fb { margin-top: 12px; padding: 14px; border-radius: var(--r-md); background: var(--subtle); border: 1px solid var(--border-s); }
@@ -149,10 +197,73 @@
   /* 下部ナビゲーションバー */
   footer {
     background: var(--surface); border-top: 1px solid var(--border);
-    padding: 10px 16px; position: sticky; bottom: 0; z-index: 40;
+    padding: 8px calc(16px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    position: sticky; bottom: 0; z-index: 40;
   }
   .f-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .f-info { font-size: 0.85rem; font-weight: 700; color: var(--sub); text-align: center; }
+  .f-inner .btn { min-height: 44px; flex: 0 0 auto; gap: 6px; }
+  .f-info { font-size: 0.85rem; font-weight: 700; color: var(--sub); text-align: center; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ===== スマホ（縦向き） ===== */
+  @media (max-width: 840px) {
+    main { padding: 10px calc(10px + env(safe-area-inset-right)) 16px calc(10px + env(safe-area-inset-left)); }
+    .brand { margin-bottom: 6px; }
+    .brand h1 { font-size: 1rem; }
+    .tabs { margin: 0 -4px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+    .tab-btn { padding: 9px 11px; font-size: 0.8rem; }
+    .intro { margin-bottom: 10px; }
+    .intro h2 { font-size: 1.04rem; line-height: 1.4; }
+    .intro p { font-size: 0.8rem; }
+    .lab-grid { gap: 10px; }
+    .card { padding: 12px; }
+    .card + .card { margin-top: 10px; }
+    .lab-grid > .card:first-child { padding: 8px; }
+    /* グラフを画面上部に固定し、スライダー操作中も見えるようにする */
+    .lab-grid:not(.unpinned) > .card:first-child {
+      position: sticky; top: calc(var(--hdr-h, 92px) + 6px); z-index: 20;
+      box-shadow: 0 10px 20px -10px rgba(15,23,42,0.35);
+    }
+    .lab-grid:not(.unpinned) .graph-box { width: min(100%, 40vh); width: min(100%, 40dvh); }
+    .pin-btn { display: inline-block; }
+    .legend { font-size: 0.72rem; gap: 3px 9px; margin-top: 6px; justify-content: flex-start; }
+    .dot, .dot-h { width: 9px; height: 9px; }
+    .status { font-size: 0.86rem; padding: 9px 10px; margin-bottom: 10px; }
+    .ctrl { margin-bottom: 8px; }
+    .ctrl-lbl { font-size: 0.82rem; margin-bottom: 0; }
+    .btn-row .btn { flex: 1 1 auto; min-height: 44px; }
+    .mode-btn { font-size: 0.78rem; padding: 8px 6px; }
+    .cmp-box { padding: 8px; }
+    .cmp-box .big { font-size: 0.95rem; }
+    .cmp-box .sm, .eq-box, .explain { font-size: 0.8rem; }
+    .eq-box { overflow-wrap: anywhere; }
+    .q-text { font-size: 0.98rem; }
+    .q-opt { padding: 13px 14px; }
+  }
+  @media (max-width: 480px) {
+    .badge { display: none; }
+    .lbl-l { display: none; }
+    .f-inner .btn { padding: 8px 14px; }
+    .sign-card { padding: 6px 4px; font-size: 0.78rem; }
+  }
+
+  /* ===== スマホ（横向き）：グラフ左・操作右の2列 ===== */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .brand { display: none; }
+    header { padding-top: calc(4px + env(safe-area-inset-top)); }
+    .intro p { display: none; }
+    .intro { margin-bottom: 6px; }
+    .lab-grid, .lab-grid.unpinned { grid-template-columns: auto minmax(0, 1fr); }
+    .lab-grid > .card:first-child, .lab-grid:not(.unpinned) > .card:first-child {
+      position: sticky; top: calc(var(--hdr-h, 50px) + 6px); padding: 6px;
+    }
+    .lab-grid .graph-box, .lab-grid:not(.unpinned) .graph-box {
+      width: calc(100vh - var(--hdr-h, 50px) - var(--ftr-h, 60px) - 96px);
+      width: calc(100dvh - var(--hdr-h, 50px) - var(--ftr-h, 60px) - 96px);
+      max-width: none; min-width: 200px;
+    }
+    .pin-btn { display: none; }
+    .legend { font-size: 0.68rem; max-width: calc(100dvh - var(--hdr-h, 50px) - var(--ftr-h, 60px) - 96px); }
+  }
 </style>
 </head>
 <body>
@@ -161,7 +272,7 @@
   <div class="h-inner">
     <div class="brand">
       <h1>📐 数学II 図形と方程式 ビジュアルラボ</h1>
-      <span class="badge">全13タブ完全版・軽量最適化</span>
+      <span class="badge">全13タブ完全版・iPhone最適化</span>
     </div>
     <nav class="tabs" id="tab-bar"></nav>
   </div>
@@ -177,10 +288,13 @@
   <div class="lab-grid" id="lab-view">
     <div class="card">
       <div class="graph-box" id="graph-box">
-        <canvas id="main-canvas" width="400" height="400" style="display:none;"></canvas>
+        <canvas id="main-canvas" width="800" height="800" style="display:none;"></canvas>
         <svg id="main-svg" viewBox="0 0 400 400"></svg>
       </div>
-      <div class="legend" id="main-legend"></div>
+      <div class="g-foot">
+        <div class="legend" id="main-legend"></div>
+        <button class="pin-btn on" id="pin-btn" type="button" aria-pressed="true">📌 固定中</button>
+      </div>
     </div>
     <div id="ctrl-col"></div>
   </div>
@@ -191,9 +305,9 @@
 
 <footer>
   <div class="f-inner">
-    <button class="btn" id="prev-btn">← 前のテーマ</button>
+    <button class="btn" id="prev-btn" aria-label="前のテーマ">← <span>前<span class="lbl-l">のテーマ</span></span></button>
     <div class="f-info" id="foot-info">1 / 13</div>
-    <button class="btn" id="next-btn">次のテーマ →</button>
+    <button class="btn" id="next-btn" aria-label="次のテーマ"><span>次<span class="lbl-l">のテーマ</span></span> →</button>
   </div>
 </footer>
 
@@ -235,12 +349,12 @@ function drawGrid(cs, step = 1) {
   for (let x = Math.ceil(cs.minX); x <= Math.floor(cs.maxX); x += step) {
     const px = cs.sx(x);
     svg.appendChild(el("line", { x1: px, y1: 0, x2: px, y2: 400, stroke: x === 0 ? "#64748b" : "#e2e8f0", "stroke-width": x === 0 ? 1.6 : 1 }));
-    if (x !== 0) svg.appendChild(el("text", { x: px + 3, y: clamp(cs.sy(0) + 13, 14, 394), fill: "#94a3b8", "font-size": "10" }, String(x)));
+    if (x !== 0) svg.appendChild(el("text", { x: px + 3, y: clamp(cs.sy(0) + 13, 14, 394), fill: "#94a3b8", "font-size": "11" }, String(x)));
   }
   for (let y = Math.ceil(cs.minY); y <= Math.floor(cs.maxY); y += step) {
     const py = cs.sy(y);
     svg.appendChild(el("line", { x1: 0, y1: py, x2: 400, y2: py, stroke: y === 0 ? "#64748b" : "#e2e8f0", "stroke-width": y === 0 ? 1.6 : 1 }));
-    if (y !== 0) svg.appendChild(el("text", { x: clamp(cs.sx(0) + 4, 4, 382), y: py - 3, fill: "#94a3b8", "font-size": "10" }, String(y)));
+    if (y !== 0) svg.appendChild(el("text", { x: clamp(cs.sx(0) + 4, 4, 382), y: py - 3, fill: "#94a3b8", "font-size": "11" }, String(y)));
   }
   svg.appendChild(el("text", { x: 386, y: clamp(cs.sy(0) - 5, 14, 390), fill: "#475569", "font-size": "12", "font-weight": "bold" }, "x"));
   svg.appendChild(el("text", { x: clamp(cs.sx(0) + 6, 6, 384), y: 14, fill: "#475569", "font-size": "12", "font-weight": "bold" }, "y"));
@@ -275,7 +389,7 @@ function drawCirc(cs, cx, cy, r, stroke = "#4f46e5", fill = "none", w = 2.4, das
 
 function drawPt(cs, x, y, fill = "#e11d48", label = "", r = 6.5, dx = 8, dy = -8) {
   svg.appendChild(el("circle", { cx: cs.sx(x), cy: cs.sy(y), r, fill, stroke: "#fff", "stroke-width": 2 }));
-  if (label) svg.appendChild(el("text", { x: cs.sx(x) + dx, y: cs.sy(y) + dy, fill, "font-size": "12", "font-weight": "bold" }, label));
+  if (label) svg.appendChild(el("text", { x: cs.sx(x) + dx, y: cs.sy(y) + dy, fill, "font-size": "13", "font-weight": "bold", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, label));
 }
 
 function setLegend(items) {
@@ -312,10 +426,13 @@ svg.addEventListener("pointermove", e => {
   if (!dragging || !dragHandler) return;
   dragHandler("move", getPointerGraph(e));
 });
-svg.addEventListener("pointerup", () => {
+const endDrag = () => {
   if (dragging && dragHandler) dragHandler("up", null);
   dragging = false;
-});
+};
+svg.addEventListener("pointerup", endDrag);
+svg.addEventListener("pointercancel", endDrag);
+svg.addEventListener("contextmenu", e => e.preventDefault());
 
 /* 各タブの状態 */
 const S = {
@@ -700,7 +817,7 @@ const TABS = [
     title: "6. 直線の通過領域：順像法 ⇄ 逆像法",
     desc: "直線 y = 2tx − t² の通過領域を、「動かして塗りつぶす（順像法）」と「点を選んで判別式で判定（逆像法）」の2通りで学びます。",
     init() {
-      stopAnim(); S.t6.playing = false;
+      stopAnim(); S.t6.playing = false; dragHandler = null;
       currentCS = makeCS(-3.5, 3.5, -3.5, 5.5);
       const isSw = S.t6.mode === "sweep";
       ctrlCol.innerHTML = `
@@ -993,13 +1110,16 @@ const TABS = [
       }[S.t9.pat];
     },
     paintCanvas() {
-      const def = this.getDef(), cs = currentCS, img = ctx.createImageData(400, 400), d = img.data;
-      for (let py = 0; py < 400; py++) {
-        const y = cs.gy(py);
-        for (let px = 0; px < 400; px++) {
-          const prod = def.f(cs.gx(px), y) * def.g(cs.gx(px), y);
+      // Retina 対応：800×800 で描画（表示は 400 座標系に縮小）
+      const N = canvas.width, k = 400 / N;
+      const def = this.getDef(), cs = currentCS, img = ctx.createImageData(N, N), d = img.data;
+      for (let py = 0; py < N; py++) {
+        const y = cs.gy(py * k);
+        for (let px = 0; px < N; px++) {
+          const x = cs.gx(px * k);
+          const prod = def.f(x, y) * def.g(x, y);
           if (S.t9.ineq === "le" ? prod <= 0 : prod >= 0) {
-            const i = (py * 400 + px) * 4;
+            const i = (py * N + px) * 4;
             d[i] = 16; d[i + 1] = 185; d[i + 2] = 129; d[i + 3] = 62;
           }
         }
@@ -1375,7 +1495,8 @@ function renderQuiz() {
     fb.innerHTML = `<div style="font-weight:800;margin-bottom:6px;color:${ok ? "var(--emerald)" : "var(--rose)"}">${ok ? "⭕ 正解！ナイス翻訳です！" : "❌ おしい！ここがポイント"}</div>
       <div style="font-size:0.88rem;color:var(--sub);margin-bottom:12px;">${item.ex}</div>
       <button class="btn btn-p" id="q-next" style="width:100%;">${st.idx < QUIZ.length - 1 ? "次の問題へ →" : "結果を見る →"}</button>`;
-    document.getElementById("q-next").onclick = () => { st.idx++; renderQuiz(); };
+    document.getElementById("q-next").onclick = () => { st.idx++; renderQuiz(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    requestAnimationFrame(() => fb.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   });
 }
 
@@ -1407,12 +1528,85 @@ function switchTab(idx) {
   document.getElementById("quiz-view").style.display = isQuiz ? "block" : "none";
   canvas.style.display = "none";
   tab.init();
+  if (window.scrollY > 0) window.scrollTo({ top: 0 });
 }
 
 document.getElementById("prev-btn").onclick = () => switchTab(activeTab - 1);
 document.getElementById("next-btn").onclick = () => switchTab(activeTab + 1);
 
+/* =========================================================
+   iPhone 向け強化
+   ========================================================= */
+// ヘッダー・フッターの高さを CSS 変数へ（グラフ固定位置の計算用）
+const headerEl = document.querySelector("header"), footerEl = document.querySelector("footer");
+const syncBars = () => {
+  document.documentElement.style.setProperty("--hdr-h", headerEl.offsetHeight + "px");
+  document.documentElement.style.setProperty("--ftr-h", footerEl.offsetHeight + "px");
+};
+if ("ResizeObserver" in window) { const ro = new ResizeObserver(syncBars); ro.observe(headerEl); ro.observe(footerEl); }
+window.addEventListener("resize", syncBars);
+window.addEventListener("orientationchange", () => setTimeout(syncBars, 250));
+syncBars();
+
+// グラフ固定の ON/OFF
+const labView = document.getElementById("lab-view"), pinBtn = document.getElementById("pin-btn");
+let pinned = true;
+try { pinned = localStorage.getItem("lab-pin") !== "0"; } catch (e) {}
+const applyPin = () => {
+  labView.classList.toggle("unpinned", !pinned);
+  pinBtn.classList.toggle("on", pinned);
+  pinBtn.setAttribute("aria-pressed", pinned);
+  pinBtn.textContent = pinned ? "📌 固定中" : "📌 固定する";
+};
+pinBtn.onclick = () => { pinned = !pinned; try { localStorage.setItem("lab-pin", pinned ? "1" : "0"); } catch (e) {} applyPin(); };
+applyPin();
+
+// スライダーの左右に −／＋ ボタン（長押しで連続変化）を付ける
+function nudgeRange(inp, sign) {
+  const step = +inp.step || 1, min = +inp.min, max = +inp.max, cur = +inp.value;
+  let v = min + Math.round((cur + sign * step - min) / step) * step;
+  v = +clamp(v, min, max).toFixed(4);
+  if (v === cur) return;
+  inp.value = v;
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function bindRepeat(btn, fn) {
+  let t1 = null, t2 = null;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; };
+  btn.addEventListener("pointerdown", e => {
+    e.preventDefault(); stop(); fn();
+    t1 = setTimeout(() => { t2 = setInterval(fn, 60); }, 380);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener("click", e => { if (e.detail === 0) fn(); }); // キーボード操作用
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+}
+function enhanceRanges(root) {
+  root.querySelectorAll('input[type="range"]').forEach(inp => {
+    if (inp.dataset.enh) return;
+    inp.dataset.enh = "1";
+    const wrap = document.createElement("div");
+    wrap.className = "range-row";
+    const mk = (sign, txt, lbl) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "step-btn"; b.textContent = txt; b.setAttribute("aria-label", lbl);
+      bindRepeat(b, () => nudgeRange(inp, sign));
+      return b;
+    };
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.append(mk(-1, "−", "減らす"), inp, mk(1, "+", "増やす"));
+  });
+}
+// ドラッグ操作のないタブでは、グラフ上のスワイプでページをスクロールできるようにする
+const graphBox = document.getElementById("graph-box");
+const afterCtrlChange = () => {
+  enhanceRanges(ctrlCol);
+  graphBox.style.touchAction = dragHandler ? "none" : "pan-y";
+};
+new MutationObserver(afterCtrlChange).observe(ctrlCol, { childList: true, subtree: true });
+
 switchTab(0);
+afterCtrlChange();
 </script>
 </body>
 </html>
