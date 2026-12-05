@@ -1,1825 +1,1418 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>数学II 図形と方程式 ビジュアルラボ（全10タブ完全版）</title>
-  <style>
-    /* =========================================
-       デザインシステム（白・スレート・インディゴ・エメラルド基調）
-       ========================================= */
-    :root {
-      --bg-base: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数学II 図形と方程式 ビジュアルラボ（全13タブ完全版）</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --subtle: #f1f5f9;
+    --border: #e2e8f0; --border-s: #cbd5e1;
+    --text: #0f172a; --sub: #475569; --muted: #64748b;
+    --indigo: #4f46e5; --indigo-l: #eef2ff; --indigo-b: #c7d2fe;
+    --emerald: #059669; --emerald-l: #ecfdf5; --emerald-b: #a7f3d0;
+    --amber: #d97706; --amber-l: #fffbeb; --amber-b: #fde68a;
+    --rose: #e11d48; --rose-l: #fff1f2; --rose-b: #fecdd3;
+    --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 16px 0; position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+  }
+  .h-inner { max-width: 1120px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .brand h1 { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 0.72rem; font-weight: 700; background: var(--indigo-l); color: var(--indigo); border: 1px solid var(--indigo-b); padding: 2px 10px; border-radius: 999px; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+  .tab-btn {
+    flex: 0 0 auto; background: transparent; color: var(--muted); border: none;
+    border-bottom: 3px solid transparent; padding: 9px 12px; font-size: 0.84rem;
+    font-weight: 700; cursor: pointer; white-space: nowrap; border-radius: 8px 8px 0 0;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--indigo); background: var(--subtle); }
+  .tab-btn.active { color: var(--indigo); border-bottom-color: var(--indigo); background: var(--indigo-l); }
 
-      --text-main: #0f172a;
-      --text-sub: #475569;
-      --text-muted: #64748b;
+  main { max-width: 1120px; width: 100%; margin: 0 auto; padding: 16px 16px 24px; flex: 1; }
+  .intro { margin-bottom: 14px; }
+  .intro h2 { font-size: 1.22rem; font-weight: 800; margin-bottom: 4px; }
+  .intro p { font-size: 0.88rem; color: var(--sub); }
 
-      --indigo: #4f46e5;
-      --indigo-light: #eef2ff;
-      --indigo-border: #c7d2fe;
+  .lab-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+  @media (max-width: 840px) { .lab-grid { grid-template-columns: 1fr; } }
 
-      --emerald: #059669;
-      --emerald-light: #ecfdf5;
-      --emerald-border: #a7f3d0;
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 16px;
+    box-shadow: 0 4px 14px -2px rgba(15,23,42,0.06);
+  }
+  .card + .card { margin-top: 12px; }
 
-      --amber: #d97706;
-      --amber-light: #fffbeb;
-      --amber-border: #fde68a;
+  .graph-box {
+    width: 100%; aspect-ratio: 1 / 1; max-width: 500px; margin: 0 auto;
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--r-md);
+    overflow: hidden; position: relative; touch-action: none;
+  }
+  .graph-box canvas, .graph-box svg { width: 100%; height: 100%; display: block; user-select: none; }
+  .graph-box svg { position: absolute; inset: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.8rem; color: var(--sub); justify-content: center; }
+  .leg-i { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot-h { width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--rose); background: #fff; display: inline-block; }
 
-      --rose: #e11d48;
-      --rose-light: #fff1f2;
-      --rose-border: #fecdd3;
+  .status {
+    padding: 10px 12px; border-radius: var(--r-md); font-weight: 800; font-size: 0.92rem;
+    text-align: center; margin-bottom: 12px; border: 1.5px solid transparent;
+  }
+  .st-em { background: var(--emerald-l); color: var(--emerald); border-color: var(--emerald-b); }
+  .st-am { background: var(--amber-l); color: var(--amber); border-color: var(--amber-b); }
+  .st-ro { background: var(--rose-l); color: var(--rose); border-color: var(--rose-b); }
+  .st-in { background: var(--indigo-l); color: var(--indigo); border-color: var(--indigo-b); }
 
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
-    }
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; background: var(--subtle); padding: 4px; border-radius: var(--r-md); border: 1px solid var(--border); }
+  .mode-btn {
+    flex: 1 1 auto; padding: 8px 10px; border: none; border-radius: var(--r-sm);
+    background: transparent; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn.active { background: var(--surface); color: var(--indigo); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl-lbl { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+  .val-b { font-family: ui-monospace, monospace; background: var(--indigo-l); color: var(--indigo); padding: 1px 8px; border-radius: 6px; border: 1px solid var(--indigo-b); font-size: 0.84rem; }
+  input[type="range"] { width: 100%; accent-color: var(--indigo); cursor: pointer; height: 22px; }
 
-    body {
-      font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      line-height: 1.6;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn {
+    padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-s);
+    background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 36px; transition: background 0.15s;
+  }
+  .btn:hover { background: var(--subtle); }
+  .btn-p { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .btn-p:hover { background: #4338ca; }
+  .btn-e { background: var(--emerald-l); color: var(--emerald); border-color: var(--emerald-b); }
+  .btn-a { background: var(--amber-l); color: var(--amber); border-color: var(--amber-b); }
 
-    /* =========================================
-       数式タイポグラフィ（ネイティブHTML/CSS）
-       ========================================= */
-    .math {
-      font-family: "Times New Roman", "Cambria Math", Georgia, serif;
-      font-size: 1.08em;
-      letter-spacing: 0.02em;
-      display: inline-flex;
-      align-items: center;
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-    .math i { font-style: italic; padding-right: 1px; }
-    .math sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
-    .math sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
-    .frac {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      vertical-align: middle;
-      margin: 0 3px;
-      font-size: 0.88em;
-      line-height: 1.15;
-    }
-    .frac .num { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; text-align: center; }
-    .frac .den { padding: 1px 3px 0; text-align: center; }
-    .sqrt { display: inline-flex; align-items: center; }
-    .sqrt-sign { font-size: 1.15em; margin-right: 1px; }
-    .sqrt-body { border-top: 1.2px solid currentColor; padding-top: 1px; padding-right: 2px; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .cmp-box { background: var(--subtle); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px; }
+  .cmp-box .tag { font-size: 0.72rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 2px; }
+  .cmp-box .big { font-size: 1rem; font-weight: 800; }
+  .cmp-box .sm { font-size: 0.8rem; color: var(--sub); }
 
-    /* =========================================
-       ヘッダー・ナビゲーション
-       ========================================= */
-    header {
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px 0;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: var(--shadow-sm);
-    }
-    .header-inner { max-width: 1140px; margin: 0 auto; }
-    .brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .brand-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .badge-sub {
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: var(--indigo-light);
-      color: var(--indigo);
-      border: 1px solid var(--indigo-border);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-    .tabs {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-      padding-bottom: 2px;
-    }
-    .tab-btn {
-      flex: 0 0 auto;
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      white-space: nowrap;
-      border-radius: 8px 8px 0 0;
-    }
-    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
-    .tab-btn.active {
-      color: var(--indigo);
-      border-bottom-color: var(--indigo);
-      background: var(--indigo-light);
-    }
-    .badge-new {
-      display: inline-block;
-      font-size: 0.62rem;
-      font-weight: 800;
-      background: var(--emerald);
-      color: #fff;
-      padding: 1px 5px;
-      border-radius: 999px;
-      margin-left: 4px;
-      vertical-align: middle;
-    }
+  .eq-box {
+    background: var(--subtle); border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 9px 12px; margin-bottom: 10px; font-size: 0.88rem;
+  }
+  .explain {
+    background: var(--indigo-l); border-left: 4px solid var(--indigo);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 10px 12px; font-size: 0.84rem; color: var(--sub);
+  }
+  .explain.warn { background: var(--rose-l); border-left-color: var(--rose); }
+  .explain.tip { background: var(--emerald-l); border-left-color: var(--emerald); }
+  .explain strong { color: var(--text); }
 
-    /* =========================================
-       メインレイアウト・カード
-       ========================================= */
-    main { max-width: 1140px; margin: 0 auto; padding: 20px 16px 48px; }
-    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .section-intro { margin-bottom: 16px; }
-    .section-intro h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; color: var(--text-main); }
-    .section-intro p { font-size: 0.92rem; color: var(--text-sub); }
+  .sign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .sign-card { background: var(--subtle); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px; text-align: center; }
+  .sign-card .sgn { font-size: 1.3rem; font-weight: 900; }
 
-    .lab-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+  .meter { background: var(--subtle); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 10px; margin-bottom: 10px; }
+  .meter-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .meter-fill { height: 100%; background: var(--amber); transition: width 0.1s; }
 
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-md);
-    }
-    .card + .card { margin-top: 14px; }
-    .card-title {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+  .chk-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; margin: 8px 0; cursor: pointer; }
+  .chk-row input { width: 17px; height: 17px; accent-color: var(--indigo); }
 
-    /* =========================================
-       SVG & Canvas グラフエリア
-       ========================================= */
-    .svg-wrap {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      max-width: 520px;
-      margin: 0 auto;
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      position: relative;
-    }
-    .svg-wrap svg, .svg-wrap canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      user-select: none;
-    }
-    .svg-overlay {
-      position: absolute;
-      inset: 0;
-    }
-    .svg-interactive { cursor: crosshair; touch-action: none; }
+  /* クイズ */
+  .quiz-wrap { max-width: 740px; margin: 0 auto; }
+  .q-prog { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; font-weight: 700; color: var(--sub); margin-bottom: 12px; }
+  .q-bar { flex: 1; height: 8px; background: var(--subtle); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .q-fill { height: 100%; background: var(--indigo); width: 0%; transition: width 0.25s; }
+  .q-text { font-size: 1.02rem; font-weight: 700; margin-bottom: 14px; }
+  .q-opts { display: flex; flex-direction: column; gap: 8px; }
+  .q-opt {
+    text-align: left; padding: 12px 14px; border-radius: var(--r-md); border: 1.5px solid var(--border);
+    background: var(--surface); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .q-opt:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-l); }
+  .q-opt.ok { background: var(--emerald-l); border-color: var(--emerald); color: var(--emerald); }
+  .q-opt.ng { background: var(--rose-l); border-color: var(--rose); color: var(--rose); }
+  .q-fb { margin-top: 12px; padding: 14px; border-radius: var(--r-md); background: var(--subtle); border: 1px solid var(--border-s); }
 
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 12px;
-      font-size: 0.82rem;
-      color: var(--text-sub);
-      justify-content: center;
-    }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .dot-hollow {
-      width: 10px; height: 10px; border-radius: 50%;
-      border: 2.5px solid var(--rose); background: #fff; display: inline-block;
-    }
-
-    /* =========================================
-       コントロール（モード切替・スライダー・ボタン）
-       ========================================= */
-    .mode-switch {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 16px;
-      background: var(--bg-subtle);
-      padding: 5px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-    }
-    .mode-btn {
-      flex: 1 1 auto;
-      padding: 9px 12px;
-      border: none;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .mode-btn.active {
-      background: var(--bg-surface);
-      color: var(--indigo);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .control-group { margin-bottom: 14px; }
-    .control-group:last-child { margin-bottom: 0; }
-    .control-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-    .val-badge {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: var(--indigo-light);
-      color: var(--indigo);
-      padding: 2px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--indigo-border);
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-strong);
-      outline: none;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--indigo);
-      border: 3px solid #fff;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
-      cursor: pointer;
-    }
-    input[type="range"]::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--indigo);
-      border: 3px solid #fff;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
-      cursor: pointer;
-    }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .btn {
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 40px;
-    }
-    .btn:hover { background: var(--bg-subtle); }
-    .btn-primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
-    .btn-primary:hover { background: #4338ca; }
-    .btn-emerald { background: var(--emerald-light); color: var(--emerald); border-color: var(--emerald-border); }
-    .btn-emerald:hover { background: #d1fae5; }
-    .btn-amber { background: var(--amber-light); color: var(--amber); border-color: var(--amber-border); }
-    .btn-amber:hover { background: #fef3c7; }
-
-    /* =========================================
-       ステータス・翻訳・解説ボックス
-       ========================================= */
-    .status-banner {
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      font-weight: 800;
-      font-size: 0.96rem;
-      text-align: center;
-      margin-bottom: 14px;
-      border: 1.5px solid transparent;
-    }
-    .status-emerald { background: var(--emerald-light); color: var(--emerald); border-color: var(--emerald-border); }
-    .status-amber { background: var(--amber-light); color: var(--amber); border-color: var(--amber-border); }
-    .status-rose { background: var(--rose-light); color: var(--rose); border-color: var(--rose-border); }
-    .status-indigo { background: var(--indigo-light); color: var(--indigo); border-color: var(--indigo-border); }
-
-    .compare-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 480px) { .compare-grid { grid-template-columns: 1fr; } }
-
-    .compare-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-    }
-    .compare-box .tag { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: block; }
-    .compare-box .formula { font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 2px; }
-    .compare-box .sub { font-size: 0.82rem; color: var(--text-sub); }
-
-    .eq-display {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      font-size: 0.92rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .explain-box {
-      background: var(--indigo-light);
-      border-left: 4px solid var(--indigo);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      padding: 12px 14px;
-      font-size: 0.87rem;
-      color: var(--text-sub);
-    }
-    .explain-box.warn { background: var(--rose-light); border-left-color: var(--rose); }
-    .explain-box.tip { background: var(--emerald-light); border-left-color: var(--emerald); }
-    .explain-box strong { color: var(--text-main); }
-
-    .sign-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .sign-card {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .sign-card .lbl { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; }
-    .sign-card .sgn { font-size: 1.35rem; font-weight: 900; margin: 2px 0; }
-    .sign-card .num { font-size: 0.78rem; color: var(--text-sub); font-family: ui-monospace, monospace; }
-
-    /* =========================================
-       クイズUI（タブ10）
-       ========================================= */
-    .quiz-container { max-width: 760px; margin: 0 auto; }
-    .quiz-progress {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-      color: var(--text-sub);
-      font-weight: 700;
-    }
-    .progress-bar-bg {
-      flex: 1;
-      height: 8px;
-      background: var(--bg-subtle);
-      border-radius: 999px;
-      margin: 0 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .progress-bar-fill { height: 100%; background: var(--indigo); width: 0%; transition: width 0.3s ease; }
-    .quiz-q { font-size: 1.06rem; font-weight: 700; margin-bottom: 16px; line-height: 1.65; }
-    .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    .quiz-opt {
-      width: 100%;
-      text-align: left;
-      padding: 13px 16px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 0.93rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .quiz-opt:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-light); }
-    .quiz-opt:disabled { cursor: default; }
-    .quiz-opt.correct { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald); }
-    .quiz-opt.wrong { background: var(--rose-light); border-color: var(--rose); color: var(--rose); }
-    .quiz-feedback {
-      display: none;
-      margin-top: 14px;
-      padding: 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-strong);
-    }
-    .quiz-feedback.show { display: block; animation: fadeIn 0.2s ease; }
-    .quiz-feedback-title { font-weight: 800; font-size: 1rem; margin-bottom: 6px; }
-    .quiz-score-box { text-align: center; padding: 28px 16px; }
-    .quiz-score-num { font-size: 3rem; font-weight: 900; color: var(--emerald); line-height: 1.1; margin: 10px 0; }
-  </style>
+  /* 下部ナビゲーションバー */
+  footer {
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 10px 16px; position: sticky; bottom: 0; z-index: 40;
+  }
+  .f-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .f-info { font-size: 0.85rem; font-weight: 700; color: var(--sub); text-align: center; }
+</style>
 </head>
 <body>
 
-  <!-- ヘッダー & 10タブナビゲーション -->
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-title">📐 数学II 図形と方程式 ビジュアルラボ</div>
-        <span class="badge-sub">全10タブ拡張完全版・オフライン動作</span>
-      </div>
-      <nav class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="tab1">1. 円と直線</button>
-        <button class="tab-btn" data-tab="tab2">2. 軌跡と除外点</button>
-        <button class="tab-btn" data-tab="tab3">3. 領域(直線・円)</button>
-        <button class="tab-btn" data-tab="tab4">4. 接線と極線</button>
-        <button class="tab-btn" data-tab="tab5">5. 2円の束</button>
-        <button class="tab-btn" data-tab="tab6">6. 通過領域</button>
-        <button class="tab-btn" data-tab="tab7">7. 2円と共通接線<span class="badge-new">NEW</span></button>
-        <button class="tab-btn" data-tab="tab8">8. 傾き型の最大最小<span class="badge-new">NEW</span></button>
-        <button class="tab-btn" data-tab="tab9">9. 積の領域<span class="badge-new">NEW</span></button>
-        <button class="tab-btn" data-tab="tab10">10. 翻訳クイズ</button>
-      </nav>
+<header>
+  <div class="h-inner">
+    <div class="brand">
+      <h1>📐 数学II 図形と方程式 ビジュアルラボ</h1>
+      <span class="badge">全13タブ完全版・軽量最適化</span>
     </div>
-  </header>
+    <nav class="tabs" id="tab-bar"></nav>
+  </div>
+</header>
 
-  <main>
-    <!-- =========================================================
-         タブ1：図形⇄式の翻訳（円と直線）
-         ========================================================= -->
-    <section id="tab1" class="tab-panel active">
-      <div class="section-intro">
-        <h2>1. 円と直線の位置関係：幾何（<span class="math"><i>d</i></span> と <span class="math"><i>r</i></span>）⇄ 代数（判別式 <span class="math"><i>D</i></span>）</h2>
-        <p>円と直線を動かして、「中心からの距離 <span class="math"><i>d</i></span>」と「連立方程式の判別式 <span class="math"><i>D</i></span>」が完全に連動する様子を確認しましょう。</p>
+<main>
+  <div class="intro">
+    <h2 id="sec-title"></h2>
+    <p id="sec-desc"></p>
+  </div>
+
+  <!-- グラフ＆コントロール（タブ1〜12共通） -->
+  <div class="lab-grid" id="lab-view">
+    <div class="card">
+      <div class="graph-box" id="graph-box">
+        <canvas id="main-canvas" width="400" height="400" style="display:none;"></canvas>
+        <svg id="main-svg" viewBox="0 0 400 400"></svg>
       </div>
-      <div class="lab-grid">
+      <div class="legend" id="main-legend"></div>
+    </div>
+    <div id="ctrl-col"></div>
+  </div>
+
+  <!-- クイズ（タブ13） -->
+  <div class="quiz-wrap" id="quiz-view" style="display:none;"></div>
+</main>
+
+<footer>
+  <div class="f-inner">
+    <button class="btn" id="prev-btn">← 前のテーマ</button>
+    <div class="f-info" id="foot-info">1 / 13</div>
+    <button class="btn" id="next-btn">次のテーマ →</button>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   共通ユーティリティ & 描画エンジン
+   ========================================================= */
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("main-svg");
+const canvas = document.getElementById("main-canvas");
+const ctx = canvas.getContext("2d");
+const ctrlCol = document.getElementById("ctrl-col");
+const legendEl = document.getElementById("main-legend");
+
+const fmt = (n, d = 2) => {
+  const s = Number(n).toFixed(d);
+  return s === "-0.00" || s === "-0.0" || s === "-0" ? s.slice(1) : s;
+};
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+function makeCS(minX, maxX, minY, maxY) {
+  const w = 400, h = 400;
+  const sx = x => ((x - minX) / (maxX - minX)) * w;
+  const sy = y => h - ((y - minY) / (maxY - minY)) * h;
+  const gx = px => minX + (px / w) * (maxX - minX);
+  const gy = py => maxY - (py / h) * (maxY - minY);
+  return { minX, maxX, minY, maxY, sx, sy, gx, gy, scaleX: w / (maxX - minX), scaleY: h / (maxY - minY) };
+}
+
+function el(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== null) node.textContent = text;
+  return node;
+}
+
+function drawGrid(cs, step = 1) {
+  svg.innerHTML = "";
+  for (let x = Math.ceil(cs.minX); x <= Math.floor(cs.maxX); x += step) {
+    const px = cs.sx(x);
+    svg.appendChild(el("line", { x1: px, y1: 0, x2: px, y2: 400, stroke: x === 0 ? "#64748b" : "#e2e8f0", "stroke-width": x === 0 ? 1.6 : 1 }));
+    if (x !== 0) svg.appendChild(el("text", { x: px + 3, y: clamp(cs.sy(0) + 13, 14, 394), fill: "#94a3b8", "font-size": "10" }, String(x)));
+  }
+  for (let y = Math.ceil(cs.minY); y <= Math.floor(cs.maxY); y += step) {
+    const py = cs.sy(y);
+    svg.appendChild(el("line", { x1: 0, y1: py, x2: 400, y2: py, stroke: y === 0 ? "#64748b" : "#e2e8f0", "stroke-width": y === 0 ? 1.6 : 1 }));
+    if (y !== 0) svg.appendChild(el("text", { x: clamp(cs.sx(0) + 4, 4, 382), y: py - 3, fill: "#94a3b8", "font-size": "10" }, String(y)));
+  }
+  svg.appendChild(el("text", { x: 386, y: clamp(cs.sy(0) - 5, 14, 390), fill: "#475569", "font-size": "12", "font-weight": "bold" }, "x"));
+  svg.appendChild(el("text", { x: clamp(cs.sx(0) + 6, 6, 384), y: 14, fill: "#475569", "font-size": "12", "font-weight": "bold" }, "y"));
+}
+
+function drawSeg(cs, x1, y1, x2, y2, stroke = "#4f46e5", w = 2.4, dash = "") {
+  const a = { x1: cs.sx(x1), y1: cs.sy(y1), x2: cs.sx(x2), y2: cs.sy(y2), stroke, "stroke-width": w };
+  if (dash) a["stroke-dasharray"] = dash;
+  svg.appendChild(el("line", a));
+}
+
+// ax + by + c = 0 を画面端まで描画
+function drawInfLine(cs, a, b, c, stroke = "#d97706", w = 2.4, dash = "") {
+  if (Math.hypot(a, b) < 1e-6) return;
+  let x1, y1, x2, y2;
+  if (Math.abs(b) > Math.abs(a)) {
+    x1 = cs.minX - 2; y1 = -(a * x1 + c) / b;
+    x2 = cs.maxX + 2; y2 = -(a * x2 + c) / b;
+  } else {
+    y1 = cs.minY - 2; x1 = -(b * y1 + c) / a;
+    y2 = cs.maxY + 2; x2 = -(b * y2 + c) / a;
+  }
+  drawSeg(cs, x1, y1, x2, y2, stroke, w, dash);
+}
+
+function drawCirc(cs, cx, cy, r, stroke = "#4f46e5", fill = "none", w = 2.4, dash = "") {
+  if (r <= 0) return;
+  const a = { cx: cs.sx(cx), cy: cs.sy(cy), r: r * cs.scaleX, stroke, fill, "stroke-width": w };
+  if (dash) a["stroke-dasharray"] = dash;
+  svg.appendChild(el("circle", a));
+}
+
+function drawPt(cs, x, y, fill = "#e11d48", label = "", r = 6.5, dx = 8, dy = -8) {
+  svg.appendChild(el("circle", { cx: cs.sx(x), cy: cs.sy(y), r, fill, stroke: "#fff", "stroke-width": 2 }));
+  if (label) svg.appendChild(el("text", { x: cs.sx(x) + dx, y: cs.sy(y) + dy, fill, "font-size": "12", "font-weight": "bold" }, label));
+}
+
+function setLegend(items) {
+  legendEl.innerHTML = items.map(([c, t, hollow]) =>
+    `<div class="leg-i"><span class="${hollow ? "dot-h" : "dot"}" style="${hollow ? "" : "background:" + c}"></span>${t}</div>`
+  ).join("");
+}
+
+/* =========================================================
+   状態管理・アニメーション・ドラッグ処理
+   ========================================================= */
+let activeTab = 0;
+let currentCS = makeCS(-6, 6, -6, 6);
+let animId = null;
+let dragging = false;
+let dragHandler = null;
+
+function stopAnim() { if (animId) { cancelAnimationFrame(animId); animId = null; } }
+
+function getPointerGraph(e) {
+  const rect = svg.getBoundingClientRect();
+  const px = ((e.clientX - rect.left) / rect.width) * 400;
+  const py = ((e.clientY - rect.top) / rect.height) * 400;
+  return { gx: currentCS.gx(px), gy: currentCS.gy(py) };
+}
+
+svg.addEventListener("pointerdown", e => {
+  if (!dragHandler) return;
+  dragging = true;
+  svg.setPointerCapture(e.pointerId);
+  dragHandler("down", getPointerGraph(e));
+});
+svg.addEventListener("pointermove", e => {
+  if (!dragging || !dragHandler) return;
+  dragHandler("move", getPointerGraph(e));
+});
+svg.addEventListener("pointerup", () => {
+  if (dragging && dragHandler) dragHandler("up", null);
+  dragging = false;
+});
+
+/* 各タブの状態 */
+const S = {
+  t1: { r: 3.0, m: 1.0, n: 2.0 },
+  t2: { mode: "apollo", k: 2.0, th: 60, m: 1.0, playing: false },
+  t3: { mode: "line", k: 2.0 },
+  t4: { r: 2.5, x1: 3.0, y1: 2.0 },
+  t5: { k: 1.0 },
+  t6: { mode: "sweep", t: 1.0, trail: [], X: 1.5, Y: 1.0, playing: false },
+  t7: { r1: 1.8, r2: 1.2, c2x: 2.5, c2y: 0 },
+  t8: { k: 0.6 },
+  t9: { pat: "circleLine", ineq: "le", px: 1.5, py: 2.5 },
+  t10: { line: "xaxis", ax: -3, ay: 2, bx: 2, by: 3, pt: 0.5, sym: true, target: null },
+  t11: { mode: "div", m: 3, n: 1, ax: -2, ay: -1, bx: 2, by: 1, cx: 0, cy: 3.5, target: null },
+  t12: { a: 1.0, b: 2.0, c: -2.0, px: 2.0, py: 3.0, step: 3 },
+  q: { idx: 0, score: 0, answered: false }
+};
+
+/* =========================================================
+   全13タブ定義
+   ========================================================= */
+const TABS = [
+  {
+    name: "1. 円と直線",
+    title: "1. 図形⇄式の翻訳（円と直線）",
+    desc: "円 x² + y² = r² と直線 y = mx + n の位置関係を、「中心との距離 d」と「判別式 D」の両方でリアルタイム比較します。",
+    init() {
+      currentCS = makeCS(-6, 6, -6, 6);
+      setLegend([["#4f46e5", "円"], ["#d97706", "直線"], ["#e11d48", "距離 d"], ["#059669", "交点/接点"]]);
+      ctrlCol.innerHTML = `
         <div class="card">
-          <div class="svg-wrap"><svg id="svg-tab1" viewBox="0 0 400 400"></svg></div>
-          <div class="legend">
-            <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>円 <span class="math"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = <i>r</i><sup>2</sup></span></div>
-            <div class="legend-item"><span class="dot" style="background:#d97706;"></span>直線 <span class="math"><i>y</i> = <i>mx</i> + <i>n</i></span></div>
-            <div class="legend-item"><span class="dot" style="background:#e11d48;"></span>距離 <span class="math"><i>d</i></span></div>
-            <div class="legend-item"><span class="dot" style="background:#059669;"></span>交点 / 接点</div>
+          <div id="t1-st" class="status st-em"></div>
+          <div class="cmp-grid">
+            <div class="cmp-box"><span class="tag">【図形】中心との距離</span><div class="big" id="t1-geo"></div><div class="sm" id="t1-dr"></div></div>
+            <div class="cmp-box"><span class="tag">【式】連立の判別式</span><div class="big" id="t1-alg"></div><div class="sm" id="t1-D"></div></div>
+          </div>
+          <div class="eq-box" id="t1-eq"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>半径 r</span><span class="val-b" id="t1-rv"></span></div><input type="range" id="t1-r" min="1" max="4" step="0.1" value="${S.t1.r}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>傾き m</span><span class="val-b" id="t1-mv"></span></div><input type="range" id="t1-m" min="-3" max="3" step="0.1" value="${S.t1.m}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>切片 n</span><span class="val-b" id="t1-nv"></span></div><input type="range" id="t1-n" min="-5.5" max="5.5" step="0.1" value="${S.t1.n}"></div>
+          <div class="btn-row">
+            <button class="btn btn-a" id="t1-tan">✨ ちょうど接する位置にする</button>
+            <button class="btn" id="t1-rst">リセット</button>
           </div>
         </div>
-        <div>
-          <div class="card">
-            <div id="t1-status" class="status-banner status-emerald">異なる2点で交わる</div>
-            <div class="compare-grid">
-              <div class="compare-box">
-                <span class="tag">【図形の翻訳】中心との距離</span>
-                <div class="formula" id="t1-geo-rel">d &lt; r</div>
-                <div class="sub"><span class="math"><i>d</i></span> = <strong id="t1-d-val">1.41</strong> ／ <span class="math"><i>r</i></span> = <strong id="t1-r-disp">3.00</strong></div>
-              </div>
-              <div class="compare-box">
-                <span class="tag">【式の翻訳】連立の判別式</span>
-                <div class="formula" id="t1-alg-rel">D &gt; 0</div>
-                <div class="sub"><span class="math"><span class="frac"><span class="num"><i>D</i></span><span class="den">4</span></span></span> = <strong id="t1-D-val">14.00</strong></div>
-              </div>
-            </div>
-            <div class="eq-display">
-              <span>円：<span class="math" id="t1-eq-circle"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = 9.0</span></span>
-              <span>直線：<span class="math" id="t1-eq-line"><i>y</i> = 1.0<i>x</i> + 2.0</span></span>
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>円の半径 <span class="math"><i>r</i></span></span><span class="val-badge" id="t1-r-val">3.0</span></div>
-              <input type="range" id="t1-r" min="1.0" max="4.0" step="0.1" value="3.0">
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>直線の傾き <span class="math"><i>m</i></span></span><span class="val-badge" id="t1-m-val">1.0</span></div>
-              <input type="range" id="t1-m" min="-3.0" max="3.0" step="0.1" value="1.0">
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>直線の切片 <span class="math"><i>n</i></span></span><span class="val-badge" id="t1-n-val">2.0</span></div>
-              <input type="range" id="t1-n" min="-5.5" max="5.5" step="0.1" value="2.0">
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-amber" id="t1-btn-tangent">✨ ちょうど接する位置にする</button>
-              <button class="btn" id="t1-btn-reset">リセット</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="explain-box">
-              <strong>💡 翻訳のポイント：</strong>連立して判別式 <span class="math"><i>D</i></span> を計算する代わりに、点と直線の距離公式
-              <span class="math"><i>d</i> = <span class="frac"><span class="num">|<i>n</i>|</span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body"><i>m</i><sup>2</sup> + 1</span></span></span></span></span>
-              で <strong><span class="math"><i>d</i></span> と <span class="math"><i>r</i></span> を比べる</strong>だけで一瞬で判定できます。
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ2：軌跡と「除外点」
-         ========================================================= -->
-    <section id="tab2" class="tab-panel">
-      <div class="section-intro">
-        <h2>2. 軌跡と「除外点」の正体</h2>
-        <p>距離の比が一定の点が描く「アポロニウスの円」と、文字消去だけでは見落としやすい「除外点」を体感しましょう。</p>
-      </div>
-      <div class="mode-switch">
-        <button class="mode-btn active" data-t2mode="apollo">モードA：アポロニウスの円</button>
-        <button class="mode-btn" data-t2mode="exclude">モードB：直交する2直線と「除外点」</button>
-      </div>
-      <div class="lab-grid">
-        <div class="card">
-          <div class="svg-wrap"><svg id="svg-tab2" viewBox="0 0 400 400"></svg></div>
-          <div class="legend" id="t2-legend"></div>
-        </div>
-        <div>
-          <div id="t2-panel-apollo">
-            <div class="card">
-              <div class="card-title"><span>条件：<span class="math">A(−2, 0), B(2, 0)</span> に対し <span class="math">AP : BP = 1 : <i>k</i></span></span></div>
-              <div class="eq-display" id="t2-apollo-info"></div>
-              <div class="control-group">
-                <div class="control-label"><span>距離の比 <span class="math"><i>k</i></span>（<span class="math"><i>k</i> = 1</span> で垂直二等分線）</span><span class="val-badge" id="t2-k-val">2.0</span></div>
-                <input type="range" id="t2-k" min="0.3" max="3.0" step="0.1" value="2.0">
-              </div>
-              <div class="control-group">
-                <div class="control-label"><span>点 <span class="math">P</span> の位置</span><span class="val-badge" id="t2-theta-val">60°</span></div>
-                <input type="range" id="t2-theta" min="0" max="360" step="2" value="60">
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-primary" id="t2-apollo-play">▶ 自動再生</button>
-                <button class="btn" id="t2-k-one"><span class="math"><i>k</i> = 1</span> にする</button>
-                <button class="btn" id="t2-k-two"><span class="math"><i>k</i> = 2</span> にする</button>
-              </div>
-            </div>
-            <div class="card">
-              <div class="explain-box tip">
-                <strong>💡 軌跡の基本：</strong><span class="math"><i>k</i><sup>2</sup>AP<sup>2</sup> = BP<sup>2</sup></span> と翻訳すると、<span class="math"><i>k</i> = 1</span> のときだけ2乗の項が消えて<strong>垂直二等分線</strong>になり、<span class="math"><i>k</i> ≠ 1</span> では常に<strong>円</strong>になります。
-              </div>
-            </div>
-          </div>
-
-          <div id="t2-panel-exclude" style="display:none;">
-            <div class="card">
-              <div class="card-title"><span>直交する2直線の交点 <span class="math">P</span> の軌跡</span></div>
-              <div class="eq-display">
-                <span>① <span class="math"><i>mx</i> − <i>y</i> = 0</span></span>
-                <span>② <span class="math"><i>x</i> + <i>my</i> − 4 = 0</span></span>
-              </div>
-              <div class="control-group">
-                <div class="control-label"><span>実数パラメータ <span class="math"><i>m</i></span></span><span class="val-badge" id="t2-m-val">1.0</span></div>
-                <input type="range" id="t2-m" min="-10" max="10" step="0.1" value="1.0">
-              </div>
-              <div class="eq-display">
-                <span>交点 <span class="math">P</span> の座標</span>
-                <span class="math" id="t2-p-coord">(2.00, 2.00)</span>
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-primary" id="t2-exclude-play">▶ 自動再生</button>
-                <button class="btn btn-amber" id="t2-m-huge"><span class="math"><i>m</i> = 10</span>（極限に近づける）</button>
-              </div>
-            </div>
-            <div class="card">
-              <div class="explain-box warn">
-                <strong>⚠️ なぜ <span class="math">(0, 0)</span> が除外点になる？</strong><br>
-                <span class="math"><i>m</i></span> を消去すると円 <span class="math"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> − 4<i>x</i> = 0</span> になりますが、交点は <span class="math"><i>x</i> = <span class="frac"><span class="num">4</span><span class="den"><i>m</i><sup>2</sup> + 1</span></span> &gt; 0</span> なので、どんな実数 <span class="math"><i>m</i></span> を入れても<strong>原点 <span class="math">(0, 0)</span> には到達できません</strong>。
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ3：領域と最大・最小（直線・円）
-         ========================================================= -->
-    <section id="tab3" class="tab-panel">
-      <div class="section-intro">
-        <h2>3. 領域と最大・最小（直線型・円型）</h2>
-        <p>目的関数を <span class="math">= <i>k</i></span> とおいて図形を動かし、領域 <span class="math"><i>D</i></span> と共有点を持つ範囲で最大・最小が決まる仕組みを確認しましょう。</p>
-      </div>
-      <div class="mode-switch">
-        <button class="mode-btn active" data-t3mode="line">直線型（<span class="math"><i>x</i> + <i>y</i> = <i>k</i></span>）</button>
-        <button class="mode-btn" data-t3mode="circle">円型（<span class="math"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = <i>k</i></span>）</button>
-      </div>
-      <div class="lab-grid">
-        <div class="card">
-          <div class="svg-wrap"><svg id="svg-tab3" viewBox="0 0 400 400"></svg></div>
-          <div class="legend">
-            <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>領域 <span class="math"><i>D</i></span></div>
-            <div class="legend-item"><span class="dot" style="background:#d97706;"></span>動かす図形（値 <span class="math"><i>k</i></span>）</div>
-            <div class="legend-item"><span class="dot" style="background:#059669;"></span>最大・最小の頂点</div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <div id="t3-status" class="status-banner status-emerald">領域 D と共有点あり</div>
-            <div class="eq-display">
-              <span>領域 <span class="math"><i>D</i></span>：</span>
-              <span class="math"><i>x</i> ≥ 0, <i>y</i> ≥ 0, <i>x</i> + 2<i>y</i> ≤ 6, 2<i>x</i> + <i>y</i> ≤ 6</span>
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span id="t3-k-label">目的関数の値 <span class="math"><i>k</i> = <i>x</i> + <i>y</i></span></span><span class="val-badge" id="t3-k-val">2.0</span></div>
-              <input type="range" id="t3-k" min="-1.0" max="6.0" step="0.1" value="2.0">
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-amber" id="t3-btn-max">⬆ 最大値にセット</button>
-              <button class="btn" id="t3-btn-min">⬇ 最小値にセット</button>
-            </div>
-          </div>
-          <div class="card"><div class="explain-box" id="t3-explain"></div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ4：接線と極線
-         ========================================================= -->
-    <section id="tab4" class="tab-panel">
-      <div class="section-intro">
-        <h2>4. 円の接線と極線：<span class="math"><i>x</i><sub>1</sub><i>x</i> + <i>y</i><sub>1</sub><i>y</i> = <i>r</i><sup>2</sup></span> の3つの顔</h2>
-        <p>点 <span class="math">P(<i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>)</span> をグラフ上で直接ドラッグして、円外・円周上・円内で式が表す図形の変化を観察しましょう。</p>
-      </div>
-      <div class="lab-grid">
-        <div class="card">
-          <div class="svg-wrap"><svg id="svg-tab4" class="svg-interactive" viewBox="0 0 400 400"></svg></div>
-          <div class="legend">
-            <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>円</div>
-            <div class="legend-item"><span class="dot" style="background:#d97706;"></span>極線 / 接線</div>
-            <div class="legend-item"><span class="dot" style="background:#059669;"></span>接点 <span class="math">T<sub>1</sub>, T<sub>2</sub></span></div>
-            <div class="legend-item"><span class="dot" style="background:#e11d48;"></span>点 <span class="math">P</span>（ドラッグ可）</div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <div id="t4-status" class="status-banner status-emerald">Pは円外</div>
-            <div class="eq-display">
-              <span>極線 / 接線の式：</span>
-              <span class="math" id="t4-eq-polar">3.0<i>x</i> + 2.0<i>y</i> = 6.25</span>
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>円の半径 <span class="math"><i>r</i></span></span><span class="val-badge" id="t4-r-val">2.5</span></div>
-              <input type="range" id="t4-r" min="1.5" max="3.5" step="0.1" value="2.5">
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>点 <span class="math">P</span> の <span class="math"><i>x</i><sub>1</sub></span> 座標</span><span class="val-badge" id="t4-x1-val">3.0</span></div>
-              <input type="range" id="t4-x1" min="-4.5" max="4.5" step="0.1" value="3.0">
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>点 <span class="math">P</span> の <span class="math"><i>y</i><sub>1</sub></span> 座標</span><span class="val-badge" id="t4-y1-val">2.0</span></div>
-              <input type="range" id="t4-y1" min="-4.5" max="4.5" step="0.1" value="2.0">
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-amber" id="t4-btn-snap">🧲 円周上にスナップ</button>
-              <button class="btn" id="t4-btn-inside">円内に置く</button>
-              <button class="btn" id="t4-btn-outside">円外に戻す</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="explain-box">
-              <strong>💡 なぜ同じ式が「接線」にも「極線」にもなる？</strong><br>
-              接点 <span class="math">T<sub>1</sub>(<i>p</i>, <i>q</i>)</span> での接線 <span class="math"><i>px</i> + <i>qy</i> = <i>r</i><sup>2</sup></span> が点 <span class="math">P(<i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>)</span> を通るとき <span class="math"><i>px</i><sub>1</sub> + <i>qy</i><sub>1</sub> = <i>r</i><sup>2</sup></span> が成り立ちます。これは「点 <span class="math">T<sub>1</sub></span> が直線 <span class="math"><i>x</i><sub>1</sub><i>x</i> + <i>y</i><sub>1</sub><i>y</i> = <i>r</i><sup>2</sup></span> 上にある」ことを意味するため、2接点を結ぶ直線（極線）と完全に一致します。
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ5：2円の束
-         ========================================================= -->
-    <section id="tab5" class="tab-panel">
-      <div class="section-intro">
-        <h2>5. 2円の交点と「束（そく）」：<span class="math"><i>C</i><sub>1</sub> + <i>kC</i><sub>2</sub> = 0</span></h2>
-        <p>パラメータ <span class="math"><i>k</i></span> を動かして、2交点を通る円が連続的に変化する様子と、<span class="math"><i>k</i> = −1</span> で直線になる瞬間を確認しましょう。</p>
-      </div>
-      <div class="lab-grid">
-        <div class="card">
-          <div class="svg-wrap"><svg id="svg-tab5" viewBox="0 0 400 400"></svg></div>
-          <div class="legend">
-            <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>円 <span class="math"><i>C</i><sub>1</sub></span></div>
-            <div class="legend-item"><span class="dot" style="background:#94a3b8;"></span>円 <span class="math"><i>C</i><sub>2</sub></span></div>
-            <div class="legend-item"><span class="dot" style="background:#d97706;"></span>束 <span class="math"><i>C</i><sub>1</sub> + <i>kC</i><sub>2</sub> = 0</span></div>
-            <div class="legend-item"><span class="dot" style="background:#059669;"></span>2つの交点</div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <div id="t5-status" class="status-banner status-emerald">2つの交点を通る円</div>
-            <div class="eq-display" style="flex-direction:column; align-items:flex-start; gap:4px;">
-              <div><span class="math"><i>C</i><sub>1</sub> : <i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> − 4 = 0</span> ／ <span class="math"><i>C</i><sub>2</sub> : (<i>x</i> − 2)<sup>2</sup> + (<i>y</i> − 1)<sup>2</sup> − 4 = 0</span></div>
-              <div style="color:var(--amber); font-weight:700;" id="t5-eq-bundle"></div>
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>パラメータ <span class="math"><i>k</i></span>（<span class="math"><i>k</i> = −1</span> で直線・根軸！）</span><span class="val-badge" id="t5-k-val">1.0</span></div>
-              <input type="range" id="t5-k" min="-5.0" max="5.0" step="0.1" value="1.0">
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-amber" id="t5-btn-line">⚡ <span class="math"><i>k</i> = −1</span>（直線・根軸）</button>
-              <button class="btn" id="t5-btn-c1"><span class="math"><i>k</i> = 0</span>（<span class="math"><i>C</i><sub>1</sub></span>）</button>
-              <button class="btn" id="t5-btn-c2"><span class="math"><i>k</i> = 5</span>（<span class="math"><i>C</i><sub>2</sub></span> に近づける）</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="explain-box warn">
-              <strong>⚠️ 「束」の重要ポイント：</strong><span class="math"><i>k</i> = −1</span> のとき <span class="math"><i>x</i><sup>2</sup>, <i>y</i><sup>2</sup></span> が消えて1次式（2交点を通る直線・根軸）になります。また <span class="math"><i>C</i><sub>1</sub> + <i>kC</i><sub>2</sub> = 0</span> は <strong><span class="math"><i>C</i><sub>2</sub></span> 自体は表せない</strong>点に注意しましょう。
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ6：通過領域（順像法・逆像法）
-         ========================================================= -->
-    <section id="tab6" class="tab-panel">
-      <div class="section-intro">
-        <h2>6. 直線の通過領域：順像法（動く直線）⇄ 逆像法（判別式）</h2>
-        <p>直線 <span class="math"><i>y</i> = 2<i>tx</i> − <i>t</i><sup>2</sup></span> の通過領域を、「直線を動かして塗りつぶす」見方と「点をクリックして実数 <span class="math"><i>t</i></span> の存在を調べる」見方の両方で学びましょう。</p>
-      </div>
-      <div class="mode-switch">
-        <button class="mode-btn active" data-t6mode="sweep">順像法：直線を動かして塗りつぶす</button>
-        <button class="mode-btn" data-t6mode="inverse">逆像法：点 <span class="math">(<i>X</i>, <i>Y</i>)</span> をクリックして判定</button>
-      </div>
-      <div class="lab-grid">
-        <div class="card">
-          <div class="svg-wrap"><svg id="svg-tab6" class="svg-interactive" viewBox="0 0 400 400"></svg></div>
-          <div class="legend" id="t6-legend"></div>
-        </div>
-        <div>
-          <div id="t6-panel-sweep">
-            <div class="card">
-              <div class="eq-display"><span>動く直線：</span><span class="math" id="t6-eq-line"><i>y</i> = 2.0<i>x</i> − 1.00</span></div>
-              <div class="control-group">
-                <div class="control-label"><span>パラメータ <span class="math"><i>t</i></span></span><span class="val-badge" id="t6-t-val">1.0</span></div>
-                <input type="range" id="t6-t" min="-3.0" max="3.0" step="0.1" value="1.0">
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-primary" id="t6-btn-play">▶ 軌跡を残しながら自動再生</button>
-                <button class="btn" id="t6-btn-clear">軌跡をクリア</button>
-              </div>
-            </div>
-            <div class="card">
-              <div class="explain-box tip">
-                <strong>💡 包絡線（境界）：</strong>すべての直線が放物線 <span class="math"><i>y</i> = <i>x</i><sup>2</sup></span> に接しながら動くため、放物線の下側（<span class="math"><i>y</i> ≤ <i>x</i><sup>2</sup></span>）だけが塗りつぶされます。
-              </div>
-            </div>
-          </div>
-
-          <div id="t6-panel-inverse" style="display:none;">
-            <div class="card">
-              <div id="t6-inv-status" class="status-banner status-emerald">通過領域内！</div>
-              <div class="eq-display" style="flex-direction:column; align-items:flex-start; gap:4px;">
-                <div><span class="math"><i>t</i></span> の2次方程式：<span class="math" id="t6-inv-eq"><i>t</i><sup>2</sup> − 2<i>Xt</i> + <i>Y</i> = 0</span></div>
-                <div>判別式：<span class="math"><span class="frac"><span class="num"><i>D</i></span><span class="den">4</span></span> = <i>X</i><sup>2</sup> − <i>Y</i></span> = <strong id="t6-inv-D">1.00</strong></div>
-              </div>
-              <div class="control-group">
-                <div class="control-label"><span>調べる点の <span class="math"><i>X</i></span> 座標（グラフクリック可）</span><span class="val-badge" id="t6-X-val">1.5</span></div>
-                <input type="range" id="t6-X" min="-3.0" max="3.0" step="0.1" value="1.5">
-              </div>
-              <div class="control-group">
-                <div class="control-label"><span>調べる点の <span class="math"><i>Y</i></span> 座標</span><span class="val-badge" id="t6-Y-val">1.0</span></div>
-                <input type="range" id="t6-Y" min="-3.0" max="5.0" step="0.1" value="1.0">
-              </div>
-            </div>
-            <div class="card">
-              <div class="explain-box">
-                <strong>💡 逆像法の翻訳：</strong>点 <span class="math">(<i>X</i>, <i>Y</i>)</span> を直線が通る ⇔ 2次方程式 <span class="math"><i>t</i><sup>2</sup> − 2<i>Xt</i> + <i>Y</i> = 0</span> が実数解 <span class="math"><i>t</i></span> を持つ（<span class="math"><i>D</i>/4 = <i>X</i><sup>2</sup> − <i>Y</i> ≥ 0</span>）。
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ7：2円の位置関係と共通接線（NEW）
-         ========================================================= -->
-    <section id="tab7" class="tab-panel">
-      <div class="section-intro">
-        <h2>7. 2円の位置関係と共通接線（5パターン）</h2>
-        <p>円 <span class="math"><i>C</i><sub>2</sub></span> の中心を<strong>グラフ上で直接ドラッグ</strong>して動かし、中心間距離 <span class="math"><i>d</i></span> に応じて位置関係と共通接線の本数（4 → 3 → 2 → 1 → 0本）が変わる様子を体感しましょう。</p>
-      </div>
-      <div class="lab-grid">
-        <div class="card">
-          <div class="svg-wrap"><svg id="svg-tab7" class="svg-interactive" viewBox="0 0 400 400"></svg></div>
-          <div class="legend">
-            <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>円 <span class="math"><i>C</i><sub>1</sub></span>（固定）</div>
-            <div class="legend-item"><span class="dot" style="background:#e11d48;"></span>円 <span class="math"><i>C</i><sub>2</sub></span>（ドラッグ可）</div>
-            <div class="legend-item"><span class="dot" style="background:#059669;"></span>共通外接線</div>
-            <div class="legend-item"><span class="dot" style="background:#d97706;"></span>共通内接線</div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <div id="t7-status" class="status-banner status-emerald">互いに外部にある（共通接線：4本）</div>
-            <div class="compare-grid">
-              <div class="compare-box">
-                <span class="tag">中心間距離 <span class="math"><i>d</i></span></span>
-                <div class="formula" id="t7-d-val">4.00</div>
-                <div class="sub">条件：<strong id="t7-cond-text">d &gt; r₁ + r₂</strong></div>
-              </div>
-              <div class="compare-box">
-                <span class="tag">半径の差と和</span>
-                <div class="formula" id="t7-r-range">|r₁−r₂| = 0.6, r₁+r₂ = 3.0</div>
-                <div class="sub">共通接線の本数：<strong id="t7-tan-count" style="color:var(--indigo); font-size:1.05em;">4本</strong></div>
-              </div>
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>円 <span class="math"><i>C</i><sub>1</sub></span> の半径 <span class="math"><i>r</i><sub>1</sub></span></span><span class="val-badge" id="t7-r1-val">1.8</span></div>
-              <input type="range" id="t7-r1" min="0.6" max="3.0" step="0.1" value="1.8">
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>円 <span class="math"><i>C</i><sub>2</sub></span> の半径 <span class="math"><i>r</i><sub>2</sub></span></span><span class="val-badge" id="t7-r2-val">1.2</span></div>
-              <input type="range" id="t7-r2" min="0.6" max="3.0" step="0.1" value="1.2">
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-amber" id="t7-snap-ext">外接にする (3本)</button>
-              <button class="btn btn-emerald" id="t7-snap-int">内接にする (1本)</button>
-              <button class="btn" id="t7-snap-cross">2点で交わる (2本)</button>
-              <button class="btn" id="t7-snap-conc">同心円にする (0本)</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="explain-box">
-              <strong>💡 5パターンの翻訳マップ：</strong><br>
-              ① <span class="math"><i>d</i> &gt; <i>r</i><sub>1</sub> + <i>r</i><sub>2</sub></span>：互いに外部（<strong>4本</strong>）<br>
-              ② <span class="math"><i>d</i> = <i>r</i><sub>1</sub> + <i>r</i><sub>2</sub></span>：外接（<strong>3本</strong>）<br>
-              ③ <span class="math">|<i>r</i><sub>1</sub> − <i>r</i><sub>2</sub>| &lt; <i>d</i> &lt; <i>r</i><sub>1</sub> + <i>r</i><sub>2</sub></span>：2点で交わる（<strong>2本</strong>）<br>
-              ④ <span class="math"><i>d</i> = |<i>r</i><sub>1</sub> − <i>r</i><sub>2</sub>|</span>：内接（<strong>1本</strong>）<br>
-              ⑤ <span class="math"><i>d</i> &lt; |<i>r</i><sub>1</sub> − <i>r</i><sub>2</sub>|</span>：内部にある（<strong>0本</strong>）
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ8：傾き型の最大・最小（NEW）
-         ========================================================= -->
-    <section id="tab8" class="tab-panel">
-      <div class="section-intro">
-        <h2>8. 傾き型の最大・最小：<span class="math"><span class="frac"><span class="num"><i>y</i> − 0</span><span class="den"><i>x</i> + 1</span></span> = <i>k</i></span> の図形的翻訳</h2>
-        <p>円領域 <span class="math"><i>D</i> : (<i>x</i> − 3)<sup>2</sup> + (<i>y</i> − 2)<sup>2</sup> ≤ 2</span> に対し、分数式を「定点 <span class="math">A(−1, 0)</span> を通る直線の傾き <span class="math"><i>k</i></span>」に翻訳して回転させてみましょう。</p>
-      </div>
-      <div class="lab-grid">
-        <div class="card">
-          <div class="svg-wrap"><svg id="svg-tab8" class="svg-interactive" viewBox="0 0 400 400"></svg></div>
-          <div class="legend">
-            <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>円領域 <span class="math"><i>D</i></span></div>
-            <div class="legend-item"><span class="dot" style="background:#e11d48;"></span>定点 <span class="math">A(−1, 0)</span></div>
-            <div class="legend-item"><span class="dot" style="background:#d97706;"></span>回転する直線（ドラッグ可）</div>
-            <div class="legend-item"><span class="dot" style="background:#059669;"></span>接点（最大・最小）</div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <div id="t8-status" class="status-banner status-emerald">領域 D と共有点あり（実現可能！）</div>
-            <div class="compare-grid">
-              <div class="compare-box">
-                <span class="tag">中心と直線の距離 <span class="math"><i>d</i></span></span>
-                <div class="formula" id="t8-d-val">0.89</div>
-                <div class="sub">半径 <span class="math"><i>r</i> = <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">2</span></span> ≈ 1.41</span></div>
-              </div>
-              <div class="compare-box">
-                <span class="tag">共有点条件 <span class="math"><i>d</i> ≤ <i>r</i></span></span>
-                <div class="formula" id="t8-cond-rel">d &lt; r</div>
-                <div class="sub">範囲：<span class="math"><span class="frac"><span class="num">1</span><span class="den">7</span></span> ≤ <i>k</i> ≤ 1</span></div>
-              </div>
-            </div>
-            <div class="eq-display">
-              <span>直線：<span class="math" id="t8-eq-line"><i>y</i> = 0.50(<i>x</i> + 1)</span></span>
-              <span>最大 <strong>1</strong> ／ 最小 <strong><span class="math"><span class="frac"><span class="num">1</span><span class="den">7</span></span></span> ≈ 0.14</strong></span>
-            </div>
-            <div class="control-group">
-              <div class="control-label"><span>直線の傾き <span class="math"><i>k</i></span>（グラフ上ドラッグで回転可）</span><span class="val-badge" id="t8-k-val">0.50</span></div>
-              <input type="range" id="t8-k" min="-0.5" max="1.6" step="0.01" value="0.50">
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-amber" id="t8-btn-max">⬆ 最大（上の接線 k = 1）</button>
-              <button class="btn btn-emerald" id="t8-btn-min">⬇ 最小（下の接線 k = 1/7）</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="explain-box tip">
-              <strong>💡 分数式の翻訳テクニック：</strong><span class="math"><span class="frac"><span class="num"><i>y</i> − 0</span><span class="den"><i>x</i> − (−1)</span></span> = <i>k</i></span> は「定点 <span class="math">A(−1, 0)</span> と点 <span class="math">(<i>x</i>, <i>y</i>)</span> を結ぶ直線の傾き」です。中心 <span class="math">(3, 2)</span> と直線 <span class="math"><i>kx</i> − <i>y</i> + <i>k</i> = 0</span> の距離が <span class="math"><i>d</i> ≤ <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">2</span></span></span> となる条件から、<strong><span class="math"><i>d</i> = <i>r</i></span>（接する瞬間）</strong>に最大・最小をとります。
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ9：積の領域（市松模様）（NEW）
-         ========================================================= -->
-    <section id="tab9" class="tab-panel">
-      <div class="section-intro">
-        <h2>9. 積の領域（市松模様）：<span class="math"><i>f</i>(<i>x</i>, <i>y</i>) ⋅ <i>g</i>(<i>x</i>, <i>y</i>) ≤ 0</span></h2>
-        <p>グラフ上の好きな場所を<strong>クリックまたはドラッグ</strong>して、境界をまたぐたびに符号が反転し市松模様になる仕組みを検証しましょう。</p>
-      </div>
-      <div class="mode-switch">
-        <button class="mode-btn active" data-t9pat="circleLine">(1) 円 × 直線</button>
-        <button class="mode-btn" data-t9pat="twoLines">(2) 2直線</button>
-        <button class="mode-btn" data-t9pat="parabolaLine">(3) 放物線 × 直線</button>
-      </div>
-      <div class="lab-grid">
-        <div class="card">
-          <div class="svg-wrap">
-            <canvas id="canvas-tab9" width="400" height="400"></canvas>
-            <svg id="svg-tab9" class="svg-overlay svg-interactive" viewBox="0 0 400 400"></svg>
-          </div>
-          <div class="legend">
-            <div class="legend-item"><span class="dot" style="background:rgba(5,150,105,0.45);"></span>条件を満たす領域</div>
-            <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>境界 <span class="math"><i>f</i> = 0</span></div>
-            <div class="legend-item"><span class="dot" style="background:#d97706;"></span>境界 <span class="math"><i>g</i> = 0</span></div>
-            <div class="legend-item"><span class="dot" style="background:#e11d48;"></span>検証点 <span class="math">P</span>（クリック可）</div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <div class="mode-switch" style="margin-bottom:12px;">
-              <button class="mode-btn active" data-t9ineq="le">不等式：<span class="math"><i>f</i> ⋅ <i>g</i> ≤ 0</span>（異符号）</button>
-              <button class="mode-btn" data-t9ineq="ge">不等式：<span class="math"><i>f</i> ⋅ <i>g</i> ≥ 0</span>（同符号）</button>
-            </div>
-            <div class="eq-display" id="t9-eq-box"></div>
-            <div id="t9-status" class="status-banner status-emerald">点 P は領域内！</div>
-            <div class="sign-grid">
-              <div class="sign-card">
-                <div class="lbl"><span class="math"><i>f</i>(<i>x</i>, <i>y</i>)</span> の符号</div>
-                <div class="sgn" id="t9-f-sgn">＋</div>
-                <div class="num" id="t9-f-val">val</div>
-              </div>
-              <div class="sign-card">
-                <div class="lbl"><span class="math"><i>g</i>(<i>x</i>, <i>y</i>)</span> の符号</div>
-                <div class="sgn" id="t9-g-sgn">−</div>
-                <div class="num" id="t9-g-val">val</div>
-              </div>
-              <div class="sign-card">
-                <div class="lbl">積 <span class="math"><i>f</i> ⋅ <i>g</i></span> の符号</div>
-                <div class="sgn" id="t9-fg-sgn">−</div>
-                <div class="num" id="t9-fg-val">val</div>
-              </div>
-            </div>
-            <div class="eq-display" style="margin-bottom:0;">
-              <span>検証点 <span class="math">P</span> の座標（グラフ上ドラッグ可）：</span>
-              <strong id="t9-p-coord">(1.5, 2.5)</strong>
-            </div>
-          </div>
-          <div class="card">
-            <div class="explain-box">
-              <strong>💡 なぜ市松模様（交互の塗り分け）になるのか？</strong><br>
-              境界線 <span class="math"><i>f</i> = 0</span> または <span class="math"><i>g</i> = 0</span> を1本またぐと、その式の符号だけが反転（＋⇄−）するため、積 <span class="math"><i>f</i> ⋅ <i>g</i></span> の符号も必ず反転します。だから<strong>1つの代表点の符号を調べるだけ</strong>で、残りはすべて交互に塗り分けられます！
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         タブ10：翻訳チェッククイズ（全11問）
-         ========================================================= -->
-    <section id="tab10" class="tab-panel">
-      <div class="section-intro" style="text-align:center;">
-        <h2>10. 図形⇄式 翻訳チェック（全11問・4択）</h2>
-        <p>全9テーマの「図形のイメージ ⇄ 数式の操作」の対応関係をクイズで総仕上げしましょう。</p>
-      </div>
-      <div class="quiz-container">
-        <div class="card">
-          <div class="quiz-progress">
-            <span id="quiz-counter">第 1 問 / 全 11 問</span>
-            <div class="progress-bar-bg"><div class="progress-bar-fill" id="quiz-progress-fill"></div></div>
-            <span id="quiz-score-live">正解: 0</span>
-          </div>
-          <div id="quiz-body">
-            <div class="quiz-q" id="quiz-question"></div>
-            <div class="quiz-options" id="quiz-options"></div>
-            <div class="quiz-feedback" id="quiz-feedback">
-              <div class="quiz-feedback-title" id="quiz-fb-title"></div>
-              <div id="quiz-fb-text" style="font-size:0.9rem; color:var(--text-sub); margin-bottom:14px;"></div>
-              <button class="btn btn-primary" id="quiz-next-btn" style="width:100%;">次の問題へ →</button>
-            </div>
-          </div>
-          <div id="quiz-result" class="quiz-score-box" style="display:none;">
-            <div style="font-size:1rem; color:var(--text-sub); font-weight:700;">翻訳チェック完了！</div>
-            <div class="quiz-score-num" id="quiz-final-score">11 / 11</div>
-            <p id="quiz-final-msg" style="color:var(--text-sub); margin-bottom:20px; max-width:520px; margin-inline:auto;"></p>
-            <button class="btn btn-primary" id="quiz-retry-btn">🔄 もう一度チャレンジする</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    /* =========================================================
-       共通ユーティリティ（SVG生成・座標変換・ポインタ取得）
-       ========================================================= */
-    const SVG_NS = "http://www.w3.org/2000/svg";
-
-    function el(tag, attrs = {}, text = "") {
-      const node = document.createElementNS(SVG_NS, tag);
-      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-      if (text !== "") node.textContent = text;
-      return node;
-    }
-
-    function createCoordSystem(minX, maxX, minY, maxY, size = 400) {
-      const sx = x => ((x - minX) / (maxX - minX)) * size;
-      const sy = y => size - ((y - minY) / (maxY - minY)) * size;
-      const scaleX = size / (maxX - minX);
-      const scaleY = size / (maxY - minY);
-      return { sx, sy, scaleX, scaleY, minX, maxX, minY, maxY, size };
-    }
-
-    function getGraphCoords(svg, cs, e) {
-      const rect = svg.getBoundingClientRect();
-      const px = ((e.clientX - rect.left) / rect.width) * cs.size;
-      const py = ((e.clientY - rect.top) / rect.height) * cs.size;
-      const gx = cs.minX + (px / cs.size) * (cs.maxX - cs.minX);
-      const gy = cs.maxY - (py / cs.size) * (cs.maxY - cs.minY);
-      return { gx, gy };
-    }
-
-    function drawGrid(svg, cs, step = 1) {
-      svg.innerHTML = "";
-      const gGrid = el("g", { stroke: "#e2e8f0", "stroke-width": "1" });
-      for (let x = Math.ceil(cs.minX); x <= Math.floor(cs.maxX); x += step) {
-        gGrid.appendChild(el("line", { x1: cs.sx(x), y1: 0, x2: cs.sx(x), y2: cs.size }));
-      }
-      for (let y = Math.ceil(cs.minY); y <= Math.floor(cs.maxY); y += step) {
-        gGrid.appendChild(el("line", { x1: 0, y1: cs.sy(y), x2: cs.size, y2: cs.sy(y) }));
-      }
-      svg.appendChild(gGrid);
-
-      const gAxis = el("g", { stroke: "#64748b", "stroke-width": "1.6" });
-      if (cs.minY <= 0 && cs.maxY >= 0) gAxis.appendChild(el("line", { x1: 0, y1: cs.sy(0), x2: cs.size, y2: cs.sy(0) }));
-      if (cs.minX <= 0 && cs.maxX >= 0) gAxis.appendChild(el("line", { x1: cs.sx(0), y1: 0, x2: cs.sx(0), y2: cs.size }));
-      svg.appendChild(gAxis);
-
-      const gLabels = el("g", { fill: "#64748b", "font-size": "11", "font-family": "sans-serif" });
-      for (let x = Math.ceil(cs.minX); x <= Math.floor(cs.maxX); x += step) {
-        if (x === 0 || (cs.maxX - cs.minX > 10 && x % 2 !== 0)) continue;
-        gLabels.appendChild(el("text", { x: cs.sx(x) - 4, y: cs.sy(0) + 14 }, String(x).replace("-", "−")));
-      }
-      for (let y = Math.ceil(cs.minY); y <= Math.floor(cs.maxY); y += step) {
-        if (y === 0 || (cs.maxY - cs.minY > 10 && y % 2 !== 0)) continue;
-        gLabels.appendChild(el("text", { x: cs.sx(0) + 6, y: cs.sy(y) + 4 }, String(y).replace("-", "−")));
-      }
-      if (cs.minX <= 0 && cs.maxX >= 0 && cs.minY <= 0 && cs.maxY >= 0) {
-        gLabels.appendChild(el("text", { x: cs.sx(0) - 13, y: cs.sy(0) + 14, "font-style": "italic" }, "O"));
-      }
-      gLabels.appendChild(el("text", { x: cs.size - 14, y: cs.sy(0) - 6, "font-style": "italic", "font-weight": "bold" }, "x"));
-      gLabels.appendChild(el("text", { x: cs.sx(0) + 8, y: 14, "font-style": "italic", "font-weight": "bold" }, "y"));
-      svg.appendChild(gLabels);
-    }
-
-    function fmtNum(v, digits = 2) {
-      const s = Math.abs(v) < 0.005 ? (0).toFixed(digits) : v.toFixed(digits);
-      return s.replace("-", "−");
-    }
-
-    /* =========================================================
-       タブ切り替え
-       ========================================================= */
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    /* =========================================================
-       タブ1：円と直線
-       ========================================================= */
-    const cs1 = createCoordSystem(-6, 6, -6, 6);
-    const t1R = document.getElementById("t1-r"), t1M = document.getElementById("t1-m"), t1N = document.getElementById("t1-n");
-    function renderTab1() {
-      const svg = document.getElementById("svg-tab1");
-      const r = parseFloat(t1R.value), m = parseFloat(t1M.value), n = parseFloat(t1N.value);
-      document.getElementById("t1-r-val").textContent = fmtNum(r, 1);
-      document.getElementById("t1-m-val").textContent = fmtNum(m, 1);
-      document.getElementById("t1-n-val").textContent = fmtNum(n, 1);
-
+        <div class="card"><div class="explain"><strong>💡 翻訳のポイント：</strong>「接する ⇔ 判別式 D = 0」を毎回展開するより、点と直線の距離 <strong>d = |n|/√(m²+1)</strong> と半径 <strong>r</strong> を比べる方が圧倒的に高速です。</div></div>`;
+      const bind = (id, k) => document.getElementById(id).oninput = e => { S.t1[k] = +e.target.value; this.render(); };
+      bind("t1-r", "r"); bind("t1-m", "m"); bind("t1-n", "n");
+      document.getElementById("t1-tan").onclick = () => {
+        S.t1.n = clamp(Math.round(S.t1.r * Math.sqrt(S.t1.m ** 2 + 1) * 10) / 10, -5.5, 5.5);
+        document.getElementById("t1-n").value = S.t1.n; this.render();
+      };
+      document.getElementById("t1-rst").onclick = () => { S.t1 = { r: 3, m: 1, n: 2 }; this.init(); };
+      this.render();
+    },
+    render() {
+      const { r, m, n } = S.t1, cs = currentCS;
       const d = Math.abs(n) / Math.sqrt(m * m + 1);
       const D4 = (m * m + 1) * r * r - n * n;
-      document.getElementById("t1-d-val").textContent = fmtNum(d, 2);
-      document.getElementById("t1-r-disp").textContent = fmtNum(r, 2);
-      document.getElementById("t1-D-val").textContent = fmtNum(D4, 2);
-      document.getElementById("t1-eq-circle").innerHTML = `<i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = ${fmtNum(r * r, 1)}`;
-      document.getElementById("t1-eq-line").innerHTML = `<i>y</i> = ${fmtNum(m, 1)}<i>x</i> ${n >= 0 ? "+ " + fmtNum(n, 1) : "− " + fmtNum(Math.abs(n), 1)}`;
+      document.getElementById("t1-rv").textContent = fmt(r, 1);
+      document.getElementById("t1-mv").textContent = fmt(m, 1);
+      document.getElementById("t1-nv").textContent = fmt(n, 1);
+      document.getElementById("t1-dr").textContent = `d = ${fmt(d)} ／ r = ${fmt(r)}`;
+      document.getElementById("t1-D").textContent = `D/4 = ${fmt(D4)}`;
+      document.getElementById("t1-eq").innerHTML = `円：x² + y² = ${fmt(r * r, 1)} ／ 直線：y = ${fmt(m, 1)}x ${n >= 0 ? "+ " + fmt(n, 1) : "− " + fmt(-n, 1)}`;
 
-      const st = document.getElementById("t1-status");
-      const state = Math.abs(d - r) <= 0.06 ? "tangent" : (d < r ? "intersect" : "separate");
-      if (state === "intersect") {
-        st.className = "status-banner status-emerald"; st.textContent = "異なる2点で交わる（共有点 2個）";
-        document.getElementById("t1-geo-rel").innerHTML = '<span class="math"><i>d</i> &lt; <i>r</i></span>';
-        document.getElementById("t1-alg-rel").innerHTML = '<span class="math"><i>D</i> &gt; 0</span>';
-      } else if (state === "tangent") {
-        st.className = "status-banner status-amber"; st.textContent = "ちょうど接する！（共有点 1個）";
-        document.getElementById("t1-geo-rel").innerHTML = '<span class="math"><i>d</i> = <i>r</i></span>';
-        document.getElementById("t1-alg-rel").innerHTML = '<span class="math"><i>D</i> = 0</span>';
-      } else {
-        st.className = "status-banner status-rose"; st.textContent = "共有点を持たない（離れている）";
-        document.getElementById("t1-geo-rel").innerHTML = '<span class="math"><i>d</i> &gt; <i>r</i></span>';
-        document.getElementById("t1-alg-rel").innerHTML = '<span class="math"><i>D</i> &lt; 0</span>';
-      }
+      const st = document.getElementById("t1-st");
+      const mode = Math.abs(d - r) <= 0.06 ? "tan" : (d < r ? "int" : "sep");
+      st.className = "status " + (mode === "int" ? "st-em" : mode === "tan" ? "st-am" : "st-ro");
+      st.textContent = mode === "int" ? "異なる2点で交わる（共有点 2個）" : mode === "tan" ? "ちょうど接する！（共有点 1個）" : "共有点を持たない（離れている）";
+      document.getElementById("t1-geo").textContent = mode === "int" ? "d < r" : mode === "tan" ? "d = r" : "d > r";
+      document.getElementById("t1-alg").textContent = mode === "int" ? "D > 0" : mode === "tan" ? "D = 0" : "D < 0";
 
-      drawGrid(svg, cs1, 1);
-      svg.appendChild(el("circle", { cx: cs1.sx(0), cy: cs1.sy(0), r: r * cs1.scaleX, fill: "rgba(79,70,229,0.06)", stroke: "#4f46e5", "stroke-width": "2.4" }));
-      svg.appendChild(el("line", { x1: cs1.sx(-7), y1: cs1.sy(-7 * m + n), x2: cs1.sx(7), y2: cs1.sy(7 * m + n), stroke: "#d97706", "stroke-width": "2.4" }));
-
+      drawGrid(cs);
+      drawCirc(cs, 0, 0, r, "#4f46e5", "rgba(79,70,229,0.06)");
+      drawInfLine(cs, m, -1, n, "#d97706");
       const hx = (-m * n) / (m * m + 1), hy = n / (m * m + 1);
-      svg.appendChild(el("line", { x1: cs1.sx(0), y1: cs1.sy(0), x2: cs1.sx(hx), y2: cs1.sy(hy), stroke: "#e11d48", "stroke-width": "2.2" }));
-      svg.appendChild(el("circle", { cx: cs1.sx(hx), cy: cs1.sy(hy), r: 3.5, fill: "#e11d48" }));
-
-      if (state === "tangent") {
-        svg.appendChild(el("circle", { cx: cs1.sx(hx), cy: cs1.sy(hy), r: 6, fill: "#d97706", stroke: "#fff", "stroke-width": "2" }));
-      } else if (state === "intersect" && D4 > 0) {
+      drawSeg(cs, 0, 0, hx, hy, "#e11d48", 2.2);
+      if (mode === "tan") drawPt(cs, hx, hy, "#d97706", "接点", 6);
+      else if (mode === "int" && D4 > 0) {
         const a = m * m + 1, s = Math.sqrt(D4);
-        [[(-m * n + s) / a, m * ((-m * n + s) / a) + n], [(-m * n - s) / a, m * ((-m * n - s) / a) + n]].forEach(([ix, iy]) => {
-          svg.appendChild(el("circle", { cx: cs1.sx(ix), cy: cs1.sy(iy), r: 5.5, fill: "#059669", stroke: "#fff", "stroke-width": "2" }));
-        });
+        const x1 = (-m * n + s) / a, x2 = (-m * n - s) / a;
+        drawPt(cs, x1, m * x1 + n, "#059669", "", 5.5);
+        drawPt(cs, x2, m * x2 + n, "#059669", "", 5.5);
       }
     }
-    [t1R, t1M, t1N].forEach(i => i.addEventListener("input", renderTab1));
-    document.getElementById("t1-btn-tangent").addEventListener("click", () => {
-      const r = parseFloat(t1R.value), m = parseFloat(t1M.value);
-      t1N.value = Math.min(5.5, Math.round(r * Math.sqrt(m * m + 1) * 10) / 10);
-      renderTab1();
-    });
-    document.getElementById("t1-btn-reset").addEventListener("click", () => { t1R.value = 3; t1M.value = 1; t1N.value = 2; renderTab1(); });
+  },
 
-    /* =========================================================
-       タブ2：軌跡と除外点
-       ========================================================= */
-    let t2Mode = "apollo", t2Playing = false, t2AnimId = null;
-    const cs2A = createCoordSystem(-7, 7, -7, 7), cs2E = createCoordSystem(-1.5, 5.5, -3.5, 3.5);
-    const t2K = document.getElementById("t2-k"), t2Th = document.getElementById("t2-theta"), t2M = document.getElementById("t2-m");
+  {
+    name: "2. 軌跡と除外点",
+    title: "2. 軌跡と「除外点」の正体",
+    desc: "距離の比が一定の「アポロニウスの円」と、文字消去だけでは見落としやすい「除外点 (0, 0)」の仕組みを観察します。",
+    init() {
+      stopAnim(); S.t2.playing = false;
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div class="mode-bar">
+            <button class="mode-btn ${S.t2.mode === "apollo" ? "active" : ""}" id="t2-mA">① アポロニウスの円</button>
+            <button class="mode-btn ${S.t2.mode === "excl" ? "active" : ""}" id="t2-mB">② 直交2直線と除外点</button>
+          </div>
+          <div id="t2-body"></div>
+        </div>
+        <div class="card"><div class="explain ${S.t2.mode === "excl" ? "warn" : "tip"}" id="t2-exp"></div></div>`;
+      document.getElementById("t2-mA").onclick = () => { S.t2.mode = "apollo"; this.init(); };
+      document.getElementById("t2-mB").onclick = () => { S.t2.mode = "excl"; this.init(); };
 
-    function stopT2() {
-      t2Playing = false;
-      if (t2AnimId) cancelAnimationFrame(t2AnimId);
-      document.getElementById("t2-apollo-play").textContent = "▶ 自動再生";
-      document.getElementById("t2-exclude-play").textContent = "▶ 自動再生";
-    }
-    document.querySelectorAll("[data-t2mode]").forEach(b => b.addEventListener("click", () => {
-      stopT2();
-      document.querySelectorAll("[data-t2mode]").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
-      t2Mode = b.dataset.t2mode;
-      document.getElementById("t2-panel-apollo").style.display = t2Mode === "apollo" ? "block" : "none";
-      document.getElementById("t2-panel-exclude").style.display = t2Mode === "exclude" ? "block" : "none";
-      renderTab2();
-    }));
-
-    function renderTab2() {
-      const svg = document.getElementById("svg-tab2");
-      const leg = document.getElementById("t2-legend");
-      if (t2Mode === "apollo") {
-        const k = parseFloat(t2K.value), deg = parseFloat(t2Th.value), rad = deg * Math.PI / 180;
-        document.getElementById("t2-k-val").textContent = fmtNum(k, 1);
-        document.getElementById("t2-theta-val").textContent = `${Math.round(deg)}°`;
-        drawGrid(svg, cs2A, 1);
-        let Px, Py;
+      const body = document.getElementById("t2-body");
+      if (S.t2.mode === "apollo") {
+        currentCS = makeCS(-7, 7, -7, 7);
+        setLegend([["#059669", "軌跡"], ["#4f46e5", "AP"], ["#d97706", "BP"]]);
+        body.innerHTML = `
+          <div class="eq-box" id="t2-info"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>距離の比 k（AP : BP = k : 1）</span><span class="val-b" id="t2-kv"></span></div><input type="range" id="t2-k" min="0.4" max="3.0" step="0.1" value="${S.t2.k}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>点 P の位置</span><span class="val-b" id="t2-thv"></span></div><input type="range" id="t2-th" min="0" max="360" step="2" value="${S.t2.th}"></div>
+          <div class="btn-row">
+            <button class="btn btn-p" id="t2-play">▶ 自動再生</button>
+            <button class="btn" id="t2-k1">k = 1（垂直二等分線）</button>
+            <button class="btn" id="t2-k2">k = 2</button>
+          </div>`;
+        document.getElementById("t2-exp").innerHTML = "<strong>💡 アポロニウスの円：</strong>AP : BP = k : 1 ⇔ AP² = k²BP²。<strong>k = 1 のときだけ 2乗の項が消えて垂直二等分線</strong>になり、k ≠ 1 では常に円を描きます。";
+        document.getElementById("t2-k").oninput = e => { S.t2.k = +e.target.value; this.render(); };
+        document.getElementById("t2-th").oninput = e => { S.t2.th = +e.target.value; this.render(); };
+        document.getElementById("t2-k1").onclick = () => { S.t2.k = 1; document.getElementById("t2-k").value = 1; this.render(); };
+        document.getElementById("t2-k2").onclick = () => { S.t2.k = 2; document.getElementById("t2-k").value = 2; this.render(); };
+        document.getElementById("t2-play").onclick = e => {
+          S.t2.playing = !S.t2.playing;
+          e.target.textContent = S.t2.playing ? "⏸ 停止" : "▶ 自動再生";
+          if (S.t2.playing) {
+            const loop = () => { if (!S.t2.playing) return; S.t2.th = (S.t2.th + 1.5) % 360; document.getElementById("t2-th").value = S.t2.th; this.render(); animId = requestAnimationFrame(loop); };
+            loop();
+          } else stopAnim();
+        };
+      } else {
+        currentCS = makeCS(-1.5, 5.5, -3.5, 3.5);
+        setLegend([["#059669", "軌跡の円"], ["", "除外点 (0,0)", true], ["#4f46e5", "直線①"], ["#d97706", "直線②"]]);
+        body.innerHTML = `
+          <div class="eq-box">① mx − y = 0 ／ ② x + my − 4 = 0<br>交点 P：<strong id="t2-pc"></strong></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>実数パラメータ m</span><span class="val-b" id="t2-mv"></span></div><input type="range" id="t2-m" min="-10" max="10" step="0.1" value="${S.t2.m}"></div>
+          <div class="btn-row">
+            <button class="btn btn-p" id="t2-play">▶ 自動再生</button>
+            <button class="btn btn-a" id="t2-m10">m = 10（極限へ）</button>
+          </div>`;
+        document.getElementById("t2-exp").innerHTML = "<strong>⚠️ なぜ (0, 0) が除外点？</strong>m を消去すると円 x² + y² − 4x = 0 ですが、交点の x 座標は <strong>x = 4/(m²+1) > 0</strong> のため、どんな実数 m でも原点 (0, 0) には到達できません。";
+        document.getElementById("t2-m").oninput = e => { S.t2.m = +e.target.value; this.render(); };
+        document.getElementById("t2-m10").onclick = () => { S.t2.m = 10; document.getElementById("t2-m").value = 10; this.render(); };
+        document.getElementById("t2-play").onclick = e => {
+          S.t2.playing = !S.t2.playing;
+          e.target.textContent = S.t2.playing ? "⏸ 停止" : "▶ 自動再生";
+          if (S.t2.playing) {
+            let dir = 1;
+            const loop = () => {
+              if (!S.t2.playing) return;
+              S.t2.m += 0.08 * dir;
+              if (S.t2.m >= 10) { S.t2.m = 10; dir = -1; }
+              if (S.t2.m <= -10) { S.t2.m = -10; dir = 1; }
+              document.getElementById("t2-m").value = S.t2.m.toFixed(1);
+              this.render(); animId = requestAnimationFrame(loop);
+            };
+            loop();
+          } else stopAnim();
+        };
+      }
+      this.render();
+    },
+    render() {
+      const cs = currentCS; drawGrid(cs);
+      if (S.t2.mode === "apollo") {
+        const { k, th } = S.t2, rad = th * Math.PI / 180;
+        document.getElementById("t2-kv").textContent = fmt(k, 1);
+        document.getElementById("t2-thv").textContent = Math.round(th) + "°";
+        let px, py;
         if (Math.abs(k - 1) < 0.05) {
-          svg.appendChild(el("line", { x1: cs2A.sx(0), y1: 0, x2: cs2A.sx(0), y2: 400, stroke: "#059669", "stroke-width": "2.8" }));
-          Px = 0; Py = 5 * Math.sin(rad);
+          drawInfLine(cs, 1, 0, 0, "#059669", 2.8);
+          px = 0; py = 5 * Math.sin(rad);
         } else {
-          const cx = -2 * (k * k + 1) / (k * k - 1), R = 4 * k / Math.abs(k * k - 1);
-          svg.appendChild(el("circle", { cx: cs2A.sx(cx), cy: cs2A.sy(0), r: R * cs2A.scaleX, fill: "rgba(5,150,105,0.08)", stroke: "#059669", "stroke-width": "2.6" }));
-          Px = cx + R * Math.cos(rad); Py = R * Math.sin(rad);
+          // A(-2,0), B(2,0), AP:BP = k:1 => (x+2)^2+y^2 = k^2((x-2)^2+y^2)
+          const cx = 2 * (k * k + 1) / (k * k - 1), R = 4 * k / Math.abs(k * k - 1);
+          drawCirc(cs, cx, 0, R, "#059669", "rgba(5,150,105,0.08)", 2.6);
+          px = cx + R * Math.cos(rad); py = R * Math.sin(rad);
         }
-        svg.appendChild(el("line", { x1: cs2A.sx(-2), y1: cs2A.sy(0), x2: cs2A.sx(Px), y2: cs2A.sy(Py), stroke: "#4f46e5", "stroke-width": "1.8", "stroke-dasharray": "5,3" }));
-        svg.appendChild(el("line", { x1: cs2A.sx(2), y1: cs2A.sy(0), x2: cs2A.sx(Px), y2: cs2A.sy(Py), stroke: "#d97706", "stroke-width": "1.8", "stroke-dasharray": "5,3" }));
-        svg.appendChild(el("circle", { cx: cs2A.sx(-2), cy: cs2A.sy(0), r: 5, fill: "#4f46e5" }));
-        svg.appendChild(el("circle", { cx: cs2A.sx(2), cy: cs2A.sy(0), r: 5, fill: "#d97706" }));
-        svg.appendChild(el("circle", { cx: cs2A.sx(Px), cy: cs2A.sy(Py), r: 6, fill: "#059669", stroke: "#fff", "stroke-width": "2" }));
-        document.getElementById("t2-apollo-info").innerHTML = `<span>軌跡：<strong>${Math.abs(k - 1) < 0.05 ? "垂直二等分線" : "アポロニウスの円"}</strong></span><span>AP=${fmtNum(Math.hypot(Px + 2, Py), 2)}, BP=${fmtNum(Math.hypot(Px - 2, Py), 2)}</span>`;
-        leg.innerHTML = `<div class="legend-item"><span class="dot" style="background:#059669;"></span>軌跡</div><div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>AP</div><div class="legend-item"><span class="dot" style="background:#d97706;"></span>BP</div>`;
+        drawSeg(cs, -2, 0, px, py, "#4f46e5", 1.8, "5,3");
+        drawSeg(cs, 2, 0, px, py, "#d97706", 1.8, "5,3");
+        drawPt(cs, -2, 0, "#4f46e5", "A", 5); drawPt(cs, 2, 0, "#d97706", "B", 5);
+        drawPt(cs, px, py, "#059669", "P", 6);
+        document.getElementById("t2-info").innerHTML = `軌跡：<strong>${Math.abs(k - 1) < 0.05 ? "垂直二等分線" : "アポロニウスの円"}</strong> ／ AP=${fmt(Math.hypot(px + 2, py))}, BP=${fmt(Math.hypot(px - 2, py))}`;
       } else {
-        const m = parseFloat(t2M.value);
-        document.getElementById("t2-m-val").textContent = fmtNum(m, 1);
-        drawGrid(svg, cs2E, 1);
-        svg.appendChild(el("circle", { cx: cs2E.sx(2), cy: cs2E.sy(0), r: 2 * cs2E.scaleX, fill: "rgba(5,150,105,0.08)", stroke: "#059669", "stroke-width": "2.6" }));
-        svg.appendChild(el("line", { x1: cs2E.sx(-2), y1: cs2E.sy(-2 * m), x2: cs2E.sx(6), y2: cs2E.sy(6 * m), stroke: "#4f46e5", "stroke-width": "2" }));
-        if (Math.abs(m) < 0.01) {
-          svg.appendChild(el("line", { x1: cs2E.sx(4), y1: 0, x2: cs2E.sx(4), y2: 400, stroke: "#d97706", "stroke-width": "2" }));
-        } else {
-          svg.appendChild(el("line", { x1: cs2E.sx(-2), y1: cs2E.sy(6 / m), x2: cs2E.sx(6), y2: cs2E.sy(-2 / m), stroke: "#d97706", "stroke-width": "2" }));
-        }
-        svg.appendChild(el("circle", { cx: cs2E.sx(0), cy: cs2E.sy(0), r: 6.5, fill: "#fff", stroke: "#e11d48", "stroke-width": "3" }));
-        svg.appendChild(el("text", { x: cs2E.sx(0) - 48, y: cs2E.sy(0) - 10, fill: "#e11d48", "font-size": "12", "font-weight": "bold" }, "除外点(0,0)"));
-        const Px = 4 / (m * m + 1), Py = 4 * m / (m * m + 1);
-        svg.appendChild(el("circle", { cx: cs2E.sx(Px), cy: cs2E.sy(Py), r: 6, fill: "#059669", stroke: "#fff", "stroke-width": "2" }));
-        document.getElementById("t2-p-coord").textContent = `(${fmtNum(Px, 2)}, ${fmtNum(Py, 2)})`;
-        leg.innerHTML = `<div class="legend-item"><span class="dot" style="background:#059669;"></span>軌跡の円</div><div class="legend-item"><span class="dot-hollow"></span>除外点(0,0)</div><div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>直線①</div><div class="legend-item"><span class="dot" style="background:#d97706;"></span>直線②</div>`;
+        const m = S.t2.m;
+        document.getElementById("t2-mv").textContent = fmt(m, 1);
+        drawCirc(cs, 2, 0, 2, "#059669", "rgba(5,150,105,0.08)", 2.6);
+        drawInfLine(cs, m, -1, 0, "#4f46e5", 2);
+        drawInfLine(cs, 1, m, -4, "#d97706", 2);
+        svg.appendChild(el("circle", { cx: cs.sx(0), cy: cs.sy(0), r: 6.5, fill: "#fff", stroke: "#e11d48", "stroke-width": 3 }));
+        svg.appendChild(el("text", { x: cs.sx(0) - 46, y: cs.sy(0) - 10, fill: "#e11d48", "font-size": "11", "font-weight": "bold" }, "除外点(0,0)"));
+        const px = 4 / (m * m + 1), py = 4 * m / (m * m + 1);
+        drawPt(cs, px, py, "#059669", "P", 6);
+        document.getElementById("t2-pc").textContent = `(${fmt(px)}, ${fmt(py)})`;
       }
     }
-    [t2K, t2Th, t2M].forEach(i => i.addEventListener("input", renderTab2));
-    document.getElementById("t2-k-one").addEventListener("click", () => { t2K.value = 1; renderTab2(); });
-    document.getElementById("t2-k-two").addEventListener("click", () => { t2K.value = 2; renderTab2(); });
-    document.getElementById("t2-m-huge").addEventListener("click", () => { t2M.value = 10; renderTab2(); });
-    document.getElementById("t2-apollo-play").addEventListener("click", function () {
-      if (t2Playing) return stopT2();
-      t2Playing = true; this.textContent = "⏸ 一時停止";
-      const step = () => { if (!t2Playing) return; t2Th.value = (parseFloat(t2Th.value) + 1.5) % 360; renderTab2(); t2AnimId = requestAnimationFrame(step); };
-      step();
-    });
-    document.getElementById("t2-exclude-play").addEventListener("click", function () {
-      if (t2Playing) return stopT2();
-      t2Playing = true; this.textContent = "⏸ 一時停止"; let dir = 1;
-      const step = () => {
-        if (!t2Playing) return;
-        let v = parseFloat(t2M.value) + 0.08 * dir;
-        if (v >= 10) { v = 10; dir = -1; } if (v <= -10) { v = -10; dir = 1; }
-        t2M.value = v.toFixed(1); renderTab2(); t2AnimId = requestAnimationFrame(step);
+  },
+
+  {
+    name: "3. 領域(直線・円)",
+    title: "3. 領域と最大・最小（線形計画法）",
+    desc: "連立不等式で表される領域 D に対し、目的関数を = k とおいて図形を動かし、共有点を持つ範囲で最大・最小を判定します。",
+    init() {
+      currentCS = makeCS(-1, 5, -1, 5);
+      setLegend([["#4f46e5", "領域 D"], ["#d97706", "動かす図形 (k)"], ["#059669", "最大・最小の点"]]);
+      const isLine = S.t3.mode === "line";
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div class="mode-bar">
+            <button class="mode-btn ${isLine ? "active" : ""}" id="t3-mL">① 直線型 (x + y = k)</button>
+            <button class="mode-btn ${!isLine ? "active" : ""}" id="t3-mC">② 円型 (x² + y² = k)</button>
+          </div>
+          <div id="t3-st" class="status st-em"></div>
+          <div class="eq-box">領域 D：x ≥ 0, y ≥ 0, x + 2y ≤ 6, 2x + y ≤ 6</div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>${isLine ? "k = x + y（y切片）" : "k = x² + y²（半径の2乗）"}</span><span class="val-b" id="t3-kv"></span></div>
+            <input type="range" id="t3-k" min="${isLine ? -1 : 0}" max="${isLine ? 6 : 12}" step="${isLine ? 0.1 : 0.2}" value="${S.t3.k}"></div>
+          <div class="btn-row">
+            <button class="btn btn-a" id="t3-max">⬆ 最大値にセット</button>
+            <button class="btn" id="t3-min">⬇ 最小値にセット</button>
+          </div>
+        </div>
+        <div class="card"><div class="explain" id="t3-exp"></div></div>`;
+      document.getElementById("t3-mL").onclick = () => { S.t3 = { mode: "line", k: 2 }; this.init(); };
+      document.getElementById("t3-mC").onclick = () => { S.t3 = { mode: "circle", k: 4 }; this.init(); };
+      document.getElementById("t3-k").oninput = e => { S.t3.k = +e.target.value; this.render(); };
+      document.getElementById("t3-max").onclick = () => { S.t3.k = isLine ? 4 : 9; document.getElementById("t3-k").value = S.t3.k; this.render(); };
+      document.getElementById("t3-min").onclick = () => { S.t3.k = 0; document.getElementById("t3-k").value = 0; this.render(); };
+      this.render();
+    },
+    render() {
+      const cs = currentCS, { mode, k } = S.t3;
+      document.getElementById("t3-kv").textContent = fmt(k, 1);
+      drawGrid(cs);
+      const pts = [[0,0],[3,0],[2,2],[0,3]].map(([x,y]) => `${cs.sx(x)},${cs.sy(y)}`).join(" ");
+      svg.appendChild(el("polygon", { points: pts, fill: "rgba(79,70,229,0.14)", stroke: "#4f46e5", "stroke-width": 2 }));
+
+      let ok = false;
+      if (mode === "line") {
+        drawInfLine(cs, 1, 1, -k, "#d97706", 2.6);
+        ok = k >= -0.01 && k <= 4.01;
+        if (Math.abs(k - 4) < 0.08) drawPt(cs, 2, 2, "#059669", "最大 k=4");
+        if (Math.abs(k) < 0.08) drawPt(cs, 0, 0, "#059669", "最小 k=0");
+        document.getElementById("t3-exp").innerHTML = "<strong>💡 直線型：</strong>y = −x + k と見ると k は <strong>y切片</strong>。領域と共有点を持つ範囲で頂点 (2, 2) で最大 4、原点で最小 0 です。";
+      } else {
+        if (k > 0) drawCirc(cs, 0, 0, Math.sqrt(k), "#d97706", "none", 2.6);
+        ok = k >= 0 && k <= 9.01;
+        if (Math.abs(k - 9) < 0.15) { drawPt(cs, 3, 0, "#059669", "最大 k=9"); drawPt(cs, 0, 3, "#059669", "最大 k=9"); }
+        if (Math.abs(k) < 0.15) drawPt(cs, 0, 0, "#059669", "最小 k=0");
+        document.getElementById("t3-exp").innerHTML = "<strong>💡 円型：</strong>k は<strong>原点からの距離の2乗</strong>。(3, 0) と (0, 3) で最大 9、原点で最小 0 をとります。";
+      }
+      const st = document.getElementById("t3-st");
+      st.className = "status " + (ok ? "st-em" : "st-ro");
+      st.textContent = ok ? "領域 D と共有点あり（実現可能！）" : "共有点なし（領域 D の外）";
+    }
+  },
+
+  {
+    name: "4. 接線と極線",
+    title: "4. 円の接線と極線：x₁x + y₁y = r²",
+    desc: "点 P(x₁, y₁) をグラフ上で直接ドラッグして、円外・円周上・円内で式が表す図形がどう変わるか観察します。",
+    init() {
+      currentCS = makeCS(-5, 5, -5, 5);
+      setLegend([["#4f46e5", "円"], ["#d97706", "極線 / 接線"], ["#059669", "接点"], ["#e11d48", "点 P (ドラッグ可)"]]);
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div id="t4-st" class="status st-em"></div>
+          <div class="eq-box" id="t4-eq"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>半径 r</span><span class="val-b" id="t4-rv"></span></div><input type="range" id="t4-r" min="1.5" max="3.5" step="0.1" value="${S.t4.r}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>P の x₁ 座標</span><span class="val-b" id="t4-xv"></span></div><input type="range" id="t4-x" min="-4.5" max="4.5" step="0.1" value="${S.t4.x1}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>P の y₁ 座標</span><span class="val-b" id="t4-yv"></span></div><input type="range" id="t4-y" min="-4.5" max="4.5" step="0.1" value="${S.t4.y1}"></div>
+          <div class="btn-row">
+            <button class="btn btn-a" id="t4-snap">🧲 円周上にスナップ</button>
+            <button class="btn" id="t4-in">円内</button>
+            <button class="btn" id="t4-out">円外</button>
+          </div>
+        </div>
+        <div class="card"><div class="explain"><strong>💡 3つの顔：</strong>円周上なら「接線」、円外なら「2接点を結ぶ直線（極線）」、円内なら円と共有点を持たない「極線」になります。</div></div>`;
+      const bind = (id, k) => document.getElementById(id).oninput = e => { S.t4[k] = +e.target.value; this.render(); };
+      bind("t4-r", "r"); bind("t4-x", "x1"); bind("t4-y", "y1");
+      document.getElementById("t4-snap").onclick = () => {
+        const d = Math.hypot(S.t4.x1, S.t4.y1);
+        S.t4.x1 = d < 0.05 ? S.t4.r : S.t4.x1 / d * S.t4.r;
+        S.t4.y1 = d < 0.05 ? 0 : S.t4.y1 / d * S.t4.r;
+        this.sync(); this.render();
       };
-      step();
-    });
+      document.getElementById("t4-in").onclick = () => { S.t4.x1 = 1.2; S.t4.y1 = 0.8; this.sync(); this.render(); };
+      document.getElementById("t4-out").onclick = () => { S.t4.x1 = 3.0; S.t4.y1 = 2.0; this.sync(); this.render(); };
+      dragHandler = (ev, p) => {
+        if (ev === "up") return;
+        S.t4.x1 = clamp(p.gx, -4.5, 4.5); S.t4.y1 = clamp(p.gy, -4.5, 4.5);
+        this.sync(); this.render();
+      };
+      this.render();
+    },
+    sync() {
+      document.getElementById("t4-x").value = S.t4.x1.toFixed(1);
+      document.getElementById("t4-y").value = S.t4.y1.toFixed(1);
+    },
+    render() {
+      const { r, x1, y1 } = S.t4, cs = currentCS, d2 = x1 * x1 + y1 * y1, r2 = r * r, d = Math.sqrt(d2);
+      document.getElementById("t4-rv").textContent = fmt(r, 1);
+      document.getElementById("t4-xv").textContent = fmt(x1, 1);
+      document.getElementById("t4-yv").textContent = fmt(y1, 1);
+      document.getElementById("t4-eq").textContent = `極線/接線：${fmt(x1, 1)}x ${y1 >= 0 ? "+ " + fmt(y1, 1) : "− " + fmt(-y1, 1)}y = ${fmt(r2)}`;
 
-    /* =========================================================
-       タブ3：領域と最大・最小（直線・円）
-       ========================================================= */
-    let t3Mode = "line";
-    const cs3 = createCoordSystem(-1, 5, -1, 5), t3K = document.getElementById("t3-k");
-    document.querySelectorAll("[data-t3mode]").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll("[data-t3mode]").forEach(x => x.classList.remove("active"));
-      b.classList.add("active"); t3Mode = b.dataset.t3mode;
-      if (t3Mode === "line") { t3K.min = -1; t3K.max = 6; t3K.step = 0.1; t3K.value = 2; }
-      else { t3K.min = 0; t3K.max = 12; t3K.step = 0.2; t3K.value = 4; }
-      renderTab3();
-    }));
+      drawGrid(cs);
+      drawCirc(cs, 0, 0, r, "#4f46e5", "rgba(79,70,229,0.06)");
+      if (d > 0.05) drawInfLine(cs, x1, y1, -r2, "#d97706", 2.6);
 
-    function renderTab3() {
-      const svg = document.getElementById("svg-tab3"), k = parseFloat(t3K.value);
-      document.getElementById("t3-k-val").textContent = fmtNum(k, 1);
-      drawGrid(svg, cs3, 1);
-      const pts = [[0,0],[3,0],[2,2],[0,3]].map(([x,y]) => `${cs3.sx(x)},${cs3.sy(y)}`).join(" ");
-      svg.appendChild(el("polygon", { points: pts, fill: "rgba(79,70,229,0.14)", stroke: "#4f46e5", "stroke-width": "2" }));
-
-      let feasible = false, hl = [];
-      if (t3Mode === "line") {
-        svg.appendChild(el("line", { x1: cs3.sx(-1), y1: cs3.sy(1 + k), x2: cs3.sx(5), y2: cs3.sy(-5 + k), stroke: "#d97706", "stroke-width": "2.6" }));
-        feasible = k >= -0.01 && k <= 4.01;
-        if (Math.abs(k - 4) < 0.08) hl.push([2, 2, "最大 k=4"]);
-        if (Math.abs(k) < 0.08) hl.push([0, 0, "最小 k=0"]);
-        document.getElementById("t3-explain").innerHTML = '<strong>💡 直線型：</strong><span class="math"><i>y</i> = −<i>x</i> + <i>k</i></span> と見ると <span class="math"><i>k</i></span> は <strong><span class="math"><i>y</i></span> 切片</strong>。領域と共有点を持つ範囲で頂点 <span class="math">(2, 2)</span> で最大 4、原点で最小 0 です。';
-      } else {
-        if (k > 0) svg.appendChild(el("circle", { cx: cs3.sx(0), cy: cs3.sy(0), r: Math.sqrt(k) * cs3.scaleX, fill: "none", stroke: "#d97706", "stroke-width": "2.6" }));
-        feasible = k >= 0 && k <= 9.01;
-        if (Math.abs(k - 9) < 0.15) { hl.push([3, 0, "最大 k=9"]); hl.push([0, 3, "最大 k=9"]); }
-        if (Math.abs(k) < 0.15) hl.push([0, 0, "最小 k=0"]);
-        document.getElementById("t3-explain").innerHTML = '<strong>💡 円型：</strong><span class="math"><i>k</i></span> は<strong>原点からの距離の2乗</strong>。<span class="math">(3, 0)</span> と <span class="math">(0, 3)</span> で最大 9 をとります。';
-      }
-      const st = document.getElementById("t3-status");
-      st.className = feasible ? "status-banner status-emerald" : "status-banner status-rose";
-      st.textContent = feasible ? "領域 D と共有点あり（実現可能！）" : "共有点なし（領域 D の外）";
-      hl.forEach(([x, y, txt]) => {
-        svg.appendChild(el("circle", { cx: cs3.sx(x), cy: cs3.sy(y), r: 6.5, fill: "#059669", stroke: "#fff", "stroke-width": "2" }));
-        svg.appendChild(el("text", { x: cs3.sx(x) + 8, y: cs3.sy(y) - 8, fill: "#059669", "font-size": "12", "font-weight": "bold" }, txt));
-      });
-    }
-    t3K.addEventListener("input", renderTab3);
-    document.getElementById("t3-btn-max").addEventListener("click", () => { t3K.value = t3Mode === "line" ? 4 : 9; renderTab3(); });
-    document.getElementById("t3-btn-min").addEventListener("click", () => { t3K.value = 0; renderTab3(); });
-
-    /* =========================================================
-       タブ4：接線と極線
-       ========================================================= */
-    const cs4 = createCoordSystem(-5, 5, -5, 5);
-    const svg4 = document.getElementById("svg-tab4"), t4R = document.getElementById("t4-r"), t4X1 = document.getElementById("t4-x1"), t4Y1 = document.getElementById("t4-y1");
-    function renderTab4() {
-      const r = parseFloat(t4R.value), x1 = parseFloat(t4X1.value), y1 = parseFloat(t4Y1.value);
-      document.getElementById("t4-r-val").textContent = fmtNum(r, 1);
-      document.getElementById("t4-x1-val").textContent = fmtNum(x1, 1);
-      document.getElementById("t4-y1-val").textContent = fmtNum(y1, 1);
-      const d2 = x1 * x1 + y1 * y1, r2 = r * r, d = Math.sqrt(d2);
-      document.getElementById("t4-eq-polar").innerHTML = `${fmtNum(x1, 1)}<i>x</i> ${y1 >= 0 ? "+ " + fmtNum(y1, 1) : "− " + fmtNum(Math.abs(y1), 1)}<i>y</i> = ${fmtNum(r2, 2)}`;
-
-      drawGrid(svg4, cs4, 1);
-      svg4.appendChild(el("circle", { cx: cs4.sx(0), cy: cs4.sy(0), r: r * cs4.scaleX, fill: "rgba(79,70,229,0.06)", stroke: "#4f46e5", "stroke-width": "2.4" }));
-      if (d > 0.05) {
-        let lx1, ly1, lx2, ly2;
-        if (Math.abs(y1) > Math.abs(x1)) { lx1 = -6; ly1 = (r2 - x1 * lx1) / y1; lx2 = 6; ly2 = (r2 - x1 * lx2) / y1; }
-        else { ly1 = -6; lx1 = (r2 - y1 * ly1) / x1; ly2 = 6; lx2 = (r2 - y1 * ly2) / x1; }
-        svg4.appendChild(el("line", { x1: cs4.sx(lx1), y1: cs4.sy(ly1), x2: cs4.sx(lx2), y2: cs4.sy(ly2), stroke: "#d97706", "stroke-width": "2.6" }));
-      }
-      const st = document.getElementById("t4-status");
+      const st = document.getElementById("t4-st");
       if (d > r + 0.12) {
-        st.className = "status-banner status-emerald"; st.textContent = "Pは円外：2本の接線と、接点を結ぶ「極線」";
+        st.className = "status st-em"; st.textContent = "Pは円外：2本の接線と、2接点を結ぶ「極線」";
         const ux = x1 / d, uy = y1 / d, px = -uy, py = ux, h = r * Math.sqrt(d2 - r2) / d, b = r2 / d;
         [[b * ux + h * px, b * uy + h * py], [b * ux - h * px, b * uy - h * py]].forEach(([tx, ty]) => {
-          const dx = tx - x1, dy = ty - y1;
-          svg4.appendChild(el("line", { x1: cs4.sx(x1 - dx * 0.4), y1: cs4.sy(y1 - dy * 0.4), x2: cs4.sx(x1 + dx * 2.2), y2: cs4.sy(y1 + dy * 2.2), stroke: "#059669", "stroke-width": "1.8", "stroke-dasharray": "5,3" }));
-          svg4.appendChild(el("circle", { cx: cs4.sx(tx), cy: cs4.sy(ty), r: 5, fill: "#059669", stroke: "#fff", "stroke-width": "1.8" }));
+          drawSeg(cs, x1 - (tx - x1) * 0.4, y1 - (ty - y1) * 0.4, x1 + (tx - x1) * 2.2, y1 + (ty - y1) * 2.2, "#059669", 1.8, "5,3");
+          drawPt(cs, tx, ty, "#059669", "", 5);
         });
       } else if (Math.abs(d - r) <= 0.12) {
-        st.className = "status-banner status-amber"; st.textContent = "Pは円周上：そのまま「接線」になる！";
+        st.className = "status st-am"; st.textContent = "Pは円周上：そのまま「接線」になる！";
       } else {
-        st.className = "status-banner status-rose"; st.textContent = d > 0.05 ? "Pは円内：共有点なし（極線は円外に存在）" : "Pが原点：極線は定義されません";
+        st.className = "status st-ro"; st.textContent = d > 0.05 ? "Pは円内：円と交わらない「極線」" : "Pが原点：極線は定義されません";
       }
-      svg4.appendChild(el("circle", { cx: cs4.sx(x1), cy: cs4.sy(y1), r: 7, fill: "#e11d48", stroke: "#fff", "stroke-width": "2" }));
+      drawPt(cs, x1, y1, "#e11d48", "P", 7);
     }
-    let drag4 = false;
-    svg4.addEventListener("pointerdown", e => { drag4 = true; const { gx, gy } = getGraphCoords(svg4, cs4, e); t4X1.value = Math.max(-4.5, Math.min(4.5, gx)).toFixed(1); t4Y1.value = Math.max(-4.5, Math.min(4.5, gy)).toFixed(1); renderTab4(); });
-    window.addEventListener("pointermove", e => { if (!drag4) return; const { gx, gy } = getGraphCoords(svg4, cs4, e); t4X1.value = Math.max(-4.5, Math.min(4.5, gx)).toFixed(1); t4Y1.value = Math.max(-4.5, Math.min(4.5, gy)).toFixed(1); renderTab4(); });
-    window.addEventListener("pointerup", () => drag4 = false);
-    [t4R, t4X1, t4Y1].forEach(i => i.addEventListener("input", renderTab4));
-    document.getElementById("t4-btn-snap").addEventListener("click", () => {
-      const r = parseFloat(t4R.value); let x = parseFloat(t4X1.value), y = parseFloat(t4Y1.value), d = Math.hypot(x, y);
-      if (d < 0.05) { x = r; y = 0; } else { x = x / d * r; y = y / d * r; }
-      t4X1.value = x.toFixed(1); t4Y1.value = y.toFixed(1); renderTab4();
-    });
-    document.getElementById("t4-btn-inside").addEventListener("click", () => { t4X1.value = 1.2; t4Y1.value = 0.8; renderTab4(); });
-    document.getElementById("t4-btn-outside").addEventListener("click", () => { t4X1.value = 3.0; t4Y1.value = 2.0; renderTab4(); });
+  },
 
-    /* =========================================================
-       タブ5：2円の束 (C1 + k*C2 = 0)
-       ========================================================= */
-    const cs5 = createCoordSystem(-4.5, 5.5, -4.5, 5.5), t5K = document.getElementById("t5-k");
-    const t5Pts = (() => {
-      const mx = 1, my = 0.5, h = Math.sqrt(2.75), ux = -1 / Math.sqrt(5), uy = 2 / Math.sqrt(5);
-      return [[mx + h * ux, my + h * uy], [mx - h * ux, my - h * uy]];
-    })();
-    function renderTab5() {
-      const svg = document.getElementById("svg-tab5"), k = parseFloat(t5K.value);
-      document.getElementById("t5-k-val").textContent = fmtNum(k, 1);
-      drawGrid(svg, cs5, 1);
-      svg.appendChild(el("circle", { cx: cs5.sx(0), cy: cs5.sy(0), r: 2 * cs5.scaleX, fill: "rgba(79,70,229,0.06)", stroke: "#4f46e5", "stroke-width": "2" }));
-      svg.appendChild(el("circle", { cx: cs5.sx(2), cy: cs5.sy(1), r: 2 * cs5.scaleX, fill: "none", stroke: "#94a3b8", "stroke-width": "2", "stroke-dasharray": "5,3" }));
-      const st = document.getElementById("t5-status"), eq = document.getElementById("t5-eq-bundle");
+  {
+    name: "5. 2円の束",
+    title: "5. 2円の交点と「束（そく）」：kC₁ + C₂ = 0",
+    desc: "パラメータ k を動かして2交点を通る円の変化と、k = −1 で x², y² が消えて直線（根軸）になる瞬間を確認します。",
+    init() {
+      currentCS = makeCS(-4.5, 5.5, -4.5, 5.5);
+      setLegend([["#4f46e5", "円 C₁"], ["#94a3b8", "円 C₂"], ["#d97706", "束 kC₁+C₂=0"], ["#059669", "2交点"]]);
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div id="t5-st" class="status st-em"></div>
+          <div class="eq-box">C₁: x²+y²−4=0 ／ C₂: (x−2)²+(y−1)²−4=0<br><strong style="color:var(--amber)" id="t5-eq"></strong></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>パラメータ k</span><span class="val-b" id="t5-kv"></span></div><input type="range" id="t5-k" min="-5" max="5" step="0.1" value="${S.t5.k}"></div>
+          <div class="btn-row">
+            <button class="btn btn-a" id="t5-line">⚡ k = −1（直線・根軸）にする</button>
+            <button class="btn" id="t5-c2">k = 0（C₂）</button>
+            <button class="btn" id="t5-c1">k = 5（C₁に近づける）</button>
+          </div>
+        </div>
+        <div class="card"><div class="explain warn"><strong>⚠️ 束の注意点：</strong>k = −1 のとき x², y² が消えて2交点を通る直線（根軸）になります。また kC₁ + C₂ = 0 は <strong>C₁ 自体は表せない</strong>ことに注意しましょう。</div></div>`;
+      document.getElementById("t5-k").oninput = e => { S.t5.k = +e.target.value; this.render(); };
+      document.getElementById("t5-line").onclick = () => { S.t5.k = -1; document.getElementById("t5-k").value = -1; this.render(); };
+      document.getElementById("t5-c2").onclick = () => { S.t5.k = 0; document.getElementById("t5-k").value = 0; this.render(); };
+      document.getElementById("t5-c1").onclick = () => { S.t5.k = 5; document.getElementById("t5-k").value = 5; this.render(); };
+      this.render();
+    },
+    render() {
+      const k = S.t5.k, cs = currentCS;
+      document.getElementById("t5-kv").textContent = fmt(k, 1);
+      drawGrid(cs);
+      drawCirc(cs, 0, 0, 2, "#4f46e5", "rgba(79,70,229,0.06)", 2);
+      drawCirc(cs, 2, 1, 2, "#94a3b8", "none", 2, "5,3");
+
+      const st = document.getElementById("t5-st"), eq = document.getElementById("t5-eq");
       if (Math.abs(k + 1) < 0.05) {
-        st.className = "status-banner status-amber"; st.textContent = "k = −1：x² と y² が消えて「2交点を通る直線（根軸）」！";
-        eq.innerHTML = '束の式：<span class="math">4<i>x</i> + 2<i>y</i> − 5 = 0</span>';
-        svg.appendChild(el("line", { x1: cs5.sx(-2), y1: cs5.sy(6.5), x2: cs5.sx(4), y2: cs5.sy(-5.5), stroke: "#d97706", "stroke-width": "3" }));
+        st.className = "status st-am"; st.textContent = "k = −1：x², y² が消えて「2交点を通る直線（根軸）」！";
+        eq.textContent = "束の式：−4x − 2y + 5 = 0（直線）";
+        drawInfLine(cs, 4, 2, -5, "#d97706", 3);
       } else {
-        const cx = 2 * k / (1 + k), cy = k / (1 + k), R = Math.sqrt((4 + 3 * k + 4 * k * k) / ((1 + k) * (1 + k)));
-        st.className = "status-banner status-emerald"; st.textContent = Math.abs(k) < 0.05 ? "k = 0：円 C₁ そのものに一致！" : "2つの交点を通る円";
-        eq.innerHTML = `束の式：<span class="math">${fmtNum(1 + k, 1)}(<i>x</i><sup>2</sup> + <i>y</i><sup>2</sup>) − ${fmtNum(4 * k, 1)}<i>x</i> − ${fmtNum(2 * k, 1)}<i>y</i> ${k - 4 >= 0 ? "+ " + fmtNum(k - 4, 1) : "− " + fmtNum(4 - k, 1)} = 0</span>`;
-        svg.appendChild(el("circle", { cx: cs5.sx(cx), cy: cs5.sy(cy), r: R * cs5.scaleX, fill: "rgba(217,119,6,0.08)", stroke: "#d97706", "stroke-width": "2.6" }));
+        // k(x^2+y^2-4) + (x^2-4x+y^2-2y+1) = 0 => (k+1)(x^2+y^2) - 4x - 2y + (1-4k) = 0
+        const cx = 2 / (k + 1), cy = 1 / (k + 1);
+        const R = Math.sqrt(cx * cx + cy * cy - (1 - 4 * k) / (k + 1));
+        st.className = "status st-em"; st.textContent = Math.abs(k) < 0.05 ? "k = 0：円 C₂ そのものに一致！" : "2つの交点を通る円";
+        eq.textContent = `束の式：${fmt(k + 1, 1)}(x²+y²) − 4x − 2y ${1 - 4 * k >= 0 ? "+ " + fmt(1 - 4 * k, 1) : "− " + fmt(4 * k - 1, 1)} = 0`;
+        drawCirc(cs, cx, cy, R, "#d97706", "rgba(217,119,6,0.08)", 2.6);
       }
-      t5Pts.forEach(([ix, iy]) => svg.appendChild(el("circle", { cx: cs5.sx(ix), cy: cs5.sy(iy), r: 5.5, fill: "#059669", stroke: "#fff", "stroke-width": "2" })));
+      const h = Math.sqrt(2.75), ux = -1 / Math.sqrt(5), uy = 2 / Math.sqrt(5);
+      drawPt(cs, 1 + h * ux, 0.5 + h * uy, "#059669", "", 5.5);
+      drawPt(cs, 1 - h * ux, 0.5 - h * uy, "#059669", "", 5.5);
     }
-    t5K.addEventListener("input", renderTab5);
-    document.getElementById("t5-btn-line").addEventListener("click", () => { t5K.value = -1; renderTab5(); });
-    document.getElementById("t5-btn-c1").addEventListener("click", () => { t5K.value = 0; renderTab5(); });
-    document.getElementById("t5-btn-c2").addEventListener("click", () => { t5K.value = 5; renderTab5(); });
+  },
 
-    /* =========================================================
-       タブ6：通過領域（順像法・逆像法）
-       ========================================================= */
-    let t6Mode = "sweep", t6Trail = [], t6Playing = false, t6AnimId = null;
-    const cs6 = createCoordSystem(-3.5, 3.5, -3.5, 5.5), svg6 = document.getElementById("svg-tab6");
-    const t6T = document.getElementById("t6-t"), t6X = document.getElementById("t6-X"), t6Y = document.getElementById("t6-Y");
-    function stopT6() { t6Playing = false; if (t6AnimId) cancelAnimationFrame(t6AnimId); document.getElementById("t6-btn-play").textContent = "▶ 軌跡を残しながら自動再生"; }
-    document.querySelectorAll("[data-t6mode]").forEach(b => b.addEventListener("click", () => {
-      stopT6(); document.querySelectorAll("[data-t6mode]").forEach(x => x.classList.remove("active"));
-      b.classList.add("active"); t6Mode = b.dataset.t6mode;
-      document.getElementById("t6-panel-sweep").style.display = t6Mode === "sweep" ? "block" : "none";
-      document.getElementById("t6-panel-inverse").style.display = t6Mode === "inverse" ? "block" : "none";
-      renderTab6();
-    }));
+  {
+    name: "6. 通過領域",
+    title: "6. 直線の通過領域：順像法 ⇄ 逆像法",
+    desc: "直線 y = 2tx − t² の通過領域を、「動かして塗りつぶす（順像法）」と「点を選んで判別式で判定（逆像法）」の2通りで学びます。",
+    init() {
+      stopAnim(); S.t6.playing = false;
+      currentCS = makeCS(-3.5, 3.5, -3.5, 5.5);
+      const isSw = S.t6.mode === "sweep";
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div class="mode-bar">
+            <button class="mode-btn ${isSw ? "active" : ""}" id="t6-mS">① 順像法（動く直線）</button>
+            <button class="mode-btn ${!isSw ? "active" : ""}" id="t6-mI">② 逆像法（判別式）</button>
+          </div>
+          <div id="t6-body"></div>
+        </div>
+        <div class="card"><div class="explain ${isSw ? "tip" : ""}" id="t6-exp"></div></div>`;
+      document.getElementById("t6-mS").onclick = () => { S.t6.mode = "sweep"; this.init(); };
+      document.getElementById("t6-mI").onclick = () => { S.t6.mode = "inverse"; this.init(); };
 
-    function renderTab6() {
-      drawGrid(svg6, cs6, 1);
+      const body = document.getElementById("t6-body");
+      if (isSw) {
+        setLegend([["#d97706", "動く直線"], ["#4f46e5", "境界 y=x²"], ["#059669", "接点"]]);
+        body.innerHTML = `
+          <div class="eq-box" id="t6-eq"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>パラメータ t</span><span class="val-b" id="t6-tv"></span></div><input type="range" id="t6-t" min="-3" max="3" step="0.1" value="${S.t6.t}"></div>
+          <div class="btn-row">
+            <button class="btn btn-p" id="t6-play">▶ 軌跡を残して自動再生</button>
+            <button class="btn" id="t6-clr">クリア</button>
+          </div>`;
+        document.getElementById("t6-exp").innerHTML = "<strong>💡 包絡線：</strong>すべての直線が放物線 y = x² に接しながら動くため、放物線の下側（<strong>y ≤ x²</strong>）が塗りつぶされます。";
+        document.getElementById("t6-t").oninput = e => {
+          S.t6.t = +e.target.value; S.t6.trail.push(S.t6.t);
+          if (S.t6.trail.length > 60) S.t6.trail.shift();
+          this.render();
+        };
+        document.getElementById("t6-clr").onclick = () => { stopAnim(); S.t6.playing = false; S.t6.trail = []; this.render(); };
+        document.getElementById("t6-play").onclick = e => {
+          S.t6.playing = !S.t6.playing; e.target.textContent = S.t6.playing ? "⏸ 停止" : "▶ 軌跡を残して自動再生";
+          if (S.t6.playing) {
+            S.t6.trail = []; S.t6.t = -3;
+            const loop = () => {
+              if (!S.t6.playing) return;
+              S.t6.t += 0.1; if (S.t6.t > 3.05) { S.t6.playing = false; e.target.textContent = "▶ 軌跡を残して自動再生"; return; }
+              document.getElementById("t6-t").value = S.t6.t.toFixed(1); S.t6.trail.push(S.t6.t);
+              this.render(); animId = requestAnimationFrame(loop);
+            };
+            loop();
+          } else stopAnim();
+        };
+      } else {
+        setLegend([["#e11d48", "点(X,Y) ドラッグ可"], ["#059669", "通過する直線"], ["#4f46e5", "境界 y=x²"]]);
+        body.innerHTML = `
+          <div id="t6-st" class="status st-em"></div>
+          <div class="eq-box">t の2次方程式：t² − 2Xt + Y = 0<br>判別式：D = 4(X² − Y) = <strong id="t6-Dv"></strong></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>X 座標</span><span class="val-b" id="t6-Xv"></span></div><input type="range" id="t6-X" min="-3" max="3" step="0.1" value="${S.t6.X}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>Y 座標</span><span class="val-b" id="t6-Yv"></span></div><input type="range" id="t6-Y" min="-3" max="5" step="0.1" value="${S.t6.Y}"></div>`;
+        document.getElementById("t6-exp").innerHTML = "<strong>💡 逆像法の翻訳：</strong>点 (X, Y) を直線が通る ⇔ 方程式 t² − 2Xt + Y = 0 が実数解 t を持つ（<strong>D = 4(X² − Y) ≥ 0 ⇔ Y ≤ X²</strong>）。";
+        document.getElementById("t6-X").oninput = e => { S.t6.X = +e.target.value; this.render(); };
+        document.getElementById("t6-Y").oninput = e => { S.t6.Y = +e.target.value; this.render(); };
+        dragHandler = (ev, p) => {
+          if (ev === "up") return;
+          S.t6.X = clamp(p.gx, -3, 3); S.t6.Y = clamp(p.gy, -3, 5);
+          document.getElementById("t6-X").value = S.t6.X.toFixed(1);
+          document.getElementById("t6-Y").value = S.t6.Y.toFixed(1);
+          this.render();
+        };
+      }
+      this.render();
+    },
+    render() {
+      const cs = currentCS; drawGrid(cs);
       let dPath = "";
-      for (let x = -3.5; x <= 3.5; x += 0.1) dPath += `${dPath === "" ? "M" : "L"} ${cs6.sx(x).toFixed(1)} ${cs6.sy(x * x).toFixed(1)} `;
-      svg6.appendChild(el("path", { d: dPath, fill: "none", stroke: "#4f46e5", "stroke-width": "2.2", "stroke-dasharray": "5,3" }));
+      for (let x = -3.5; x <= 3.5; x += 0.1) dPath += `${dPath ? "L" : "M"} ${cs.sx(x).toFixed(1)} ${cs.sy(x * x).toFixed(1)} `;
+      svg.appendChild(el("path", { d: dPath, fill: "none", stroke: "#4f46e5", "stroke-width": 2.2, "stroke-dasharray": "5,3" }));
 
-      if (t6Mode === "sweep") {
-        const t = parseFloat(t6T.value);
-        document.getElementById("t6-t-val").textContent = fmtNum(t, 1);
-        document.getElementById("t6-eq-line").innerHTML = `<i>y</i> = ${fmtNum(2 * t, 1)}<i>x</i> − ${fmtNum(t * t, 2)}`;
-        t6Trail.forEach(tt => svg6.appendChild(el("line", { x1: cs6.sx(-4), y1: cs6.sy(-8 * tt - tt * tt), x2: cs6.sx(4), y2: cs6.sy(8 * tt - tt * tt), stroke: "rgba(217,119,6,0.25)", "stroke-width": "1.5" })));
-        svg6.appendChild(el("line", { x1: cs6.sx(-4), y1: cs6.sy(-8 * t - t * t), x2: cs6.sx(4), y2: cs6.sy(8 * t - t * t), stroke: "#d97706", "stroke-width": "2.6" }));
-        svg6.appendChild(el("circle", { cx: cs6.sx(t), cy: cs6.sy(t * t), r: 5.5, fill: "#059669", stroke: "#fff", "stroke-width": "1.8" }));
-        document.getElementById("t6-legend").innerHTML = `<div class="legend-item"><span class="dot" style="background:#d97706;"></span>動く直線</div><div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>境界 y=x²</div><div class="legend-item"><span class="dot" style="background:#059669;"></span>接点</div>`;
+      if (S.t6.mode === "sweep") {
+        const t = S.t6.t;
+        document.getElementById("t6-tv").textContent = fmt(t, 1);
+        document.getElementById("t6-eq").textContent = `動く直線：y = ${fmt(2 * t, 1)}x − ${fmt(t * t)}`;
+        S.t6.trail.forEach(tt => drawInfLine(cs, 2 * tt, -1, -tt * tt, "rgba(217,119,6,0.25)", 1.5));
+        drawInfLine(cs, 2 * t, -1, -t * t, "#d97706", 2.6);
+        drawPt(cs, t, t * t, "#059669", "", 5.5);
       } else {
-        const X = parseFloat(t6X.value), Y = parseFloat(t6Y.value), D4 = X * X - Y;
-        document.getElementById("t6-X-val").textContent = fmtNum(X, 1); document.getElementById("t6-Y-val").textContent = fmtNum(Y, 1);
-        document.getElementById("t6-inv-D").textContent = fmtNum(D4, 2);
-        const st = document.getElementById("t6-inv-status");
-        if (D4 > 0.05) {
-          st.className = "status-banner status-emerald"; st.textContent = "通過領域内！（実数 t が 2個存在）";
-          const s = Math.sqrt(D4);
-          [X + s, X - s].forEach(tt => svg6.appendChild(el("line", { x1: cs6.sx(-4), y1: cs6.sy(-8 * tt - tt * tt), x2: cs6.sx(4), y2: cs6.sy(8 * tt - tt * tt), stroke: "#059669", "stroke-width": "2.2" })));
-        } else if (Math.abs(D4) <= 0.05) {
-          st.className = "status-banner status-amber"; st.textContent = "境界上！（実数 t がちょうど 1個）";
-          svg6.appendChild(el("line", { x1: cs6.sx(-4), y1: cs6.sy(-8 * X - X * X), x2: cs6.sx(4), y2: cs6.sy(8 * X - X * X), stroke: "#d97706", "stroke-width": "2.4" }));
+        const { X, Y } = S.t6, D = 4 * (X * X - Y);
+        document.getElementById("t6-Xv").textContent = fmt(X, 1);
+        document.getElementById("t6-Yv").textContent = fmt(Y, 1);
+        document.getElementById("t6-Dv").textContent = fmt(D);
+        const st = document.getElementById("t6-st");
+        if (D > 0.2) {
+          st.className = "status st-em"; st.textContent = "通過領域内！（実数 t が 2個存在）";
+          const s = Math.sqrt(X * X - Y);
+          [X + s, X - s].forEach(tt => drawInfLine(cs, 2 * tt, -1, -tt * tt, "#059669", 2.2));
+        } else if (Math.abs(D) <= 0.2) {
+          st.className = "status st-am"; st.textContent = "境界上！（実数 t がちょうど 1個）";
+          drawInfLine(cs, 2 * X, -1, -X * X, "#d97706", 2.4);
         } else {
-          st.className = "status-banner status-rose"; st.textContent = "通過領域外！（D/4 < 0 のため実数 t なし）";
+          st.className = "status st-ro"; st.textContent = "通過領域外！（D < 0 のため実数 t なし）";
         }
-        svg6.appendChild(el("circle", { cx: cs6.sx(X), cy: cs6.sy(Y), r: 6.5, fill: "#e11d48", stroke: "#fff", "stroke-width": "2" }));
-        document.getElementById("t6-legend").innerHTML = `<div class="legend-item"><span class="dot" style="background:#e11d48;"></span>調べる点(クリック可)</div><div class="legend-item"><span class="dot" style="background:#059669;"></span>通過する直線</div>`;
+        drawPt(cs, X, Y, "#e11d48", "(X,Y)", 6.5);
       }
     }
-    t6T.addEventListener("input", () => { t6Trail.push(parseFloat(t6T.value)); if (t6Trail.length > 60) t6Trail.shift(); renderTab6(); });
-    [t6X, t6Y].forEach(i => i.addEventListener("input", renderTab6));
-    svg6.addEventListener("pointerdown", e => {
-      if (t6Mode !== "inverse") return;
-      const { gx, gy } = getGraphCoords(svg6, cs6, e);
-      t6X.value = Math.max(-3, Math.min(3, gx)).toFixed(1); t6Y.value = Math.max(-3, Math.min(5, gy)).toFixed(1); renderTab6();
-    });
-    document.getElementById("t6-btn-clear").addEventListener("click", () => { stopT6(); t6Trail = []; renderTab6(); });
-    document.getElementById("t6-btn-play").addEventListener("click", function () {
-      if (t6Playing) return stopT6();
-      t6Playing = true; this.textContent = "⏸ 一時停止"; t6Trail = []; let v = -3.0;
-      const step = () => { if (!t6Playing) return; v += 0.1; if (v > 3.05) return stopT6(); t6T.value = v.toFixed(1); t6Trail.push(parseFloat(t6T.value)); renderTab6(); t6AnimId = requestAnimationFrame(step); };
-      step();
-    });
+  },
 
-    /* =========================================================
-       タブ7：2円の位置関係と共通接線（NEW）
-       ========================================================= */
-    const cs7 = createCoordSystem(-6, 6, -6, 6), svg7 = document.getElementById("svg-tab7");
-    const t7R1 = document.getElementById("t7-r1"), t7R2 = document.getElementById("t7-r2");
-    const c1Pos = { x: -1.5, y: 0 };
-    let c2Pos = { x: 2.5, y: 0 };
+  {
+    name: "7. 2円と共通接線",
+    title: "7. 2円の位置関係と共通接線（5パターン）",
+    desc: "円 C₂ の中心をグラフ上でドラッグして動かし、中心間距離 d に応じて位置関係と共通接線の本数（4〜0本）が変わる様子を体感します。",
+    init() {
+      currentCS = makeCS(-6, 6, -6, 6);
+      setLegend([["#4f46e5", "円 C₁ (固定)"], ["#e11d48", "円 C₂ (ドラッグ可)"], ["#059669", "共通外接線"], ["#d97706", "共通内接線"]]);
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div id="t7-st" class="status st-em"></div>
+          <div class="cmp-grid">
+            <div class="cmp-box"><span class="tag">中心間距離 d</span><div class="big" id="t7-d"></div><div class="sm" id="t7-cond"></div></div>
+            <div class="cmp-box"><span class="tag">半径の差と和</span><div class="big" id="t7-rr"></div><div class="sm">共通接線：<strong id="t7-cnt"></strong></div></div>
+          </div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>C₁ の半径 r₁</span><span class="val-b" id="t7-r1v"></span></div><input type="range" id="t7-r1" min="0.6" max="3" step="0.1" value="${S.t7.r1}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>C₂ の半径 r₂</span><span class="val-b" id="t7-r2v"></span></div><input type="range" id="t7-r2" min="0.6" max="3" step="0.1" value="${S.t7.r2}"></div>
+          <div class="btn-row">
+            <button class="btn btn-a" id="t7-ext">外接 (3本)</button>
+            <button class="btn btn-e" id="t7-int">内接 (1本)</button>
+            <button class="btn" id="t7-conc">同心円 (0本)</button>
+          </div>
+        </div>
+        <div class="card"><div class="explain"><strong>💡 5パターンの翻訳：</strong>d &gt; r₁+r₂ (4本) → d = r₁+r₂ (3本) → |r₁−r₂| &lt; d &lt; r₁+r₂ (2本) → d = |r₁−r₂| (1本) → d &lt; |r₁−r₂| (0本)。</div></div>`;
+      document.getElementById("t7-r1").oninput = e => { S.t7.r1 = +e.target.value; this.render(); };
+      document.getElementById("t7-r2").oninput = e => { S.t7.r2 = +e.target.value; this.render(); };
+      document.getElementById("t7-ext").onclick = () => { S.t7.c2x = -1.5 + S.t7.r1 + S.t7.r2; S.t7.c2y = 0; this.render(); };
+      document.getElementById("t7-int").onclick = () => { S.t7.c2x = -1.5 + Math.abs(S.t7.r1 - S.t7.r2); S.t7.c2y = 0; this.render(); };
+      document.getElementById("t7-conc").onclick = () => { S.t7.c2x = -1.5; S.t7.c2y = 0; this.render(); };
+      dragHandler = (ev, p) => {
+        if (ev === "up") return;
+        S.t7.c2x = clamp(p.gx, -5, 5); S.t7.c2y = clamp(p.gy, -5, 5);
+        this.render();
+      };
+      this.render();
+    },
+    render() {
+      const { r1, r2, c2x, c2y } = S.t7, cs = currentCS, c1x = -1.5, c1y = 0;
+      const dx = c2x - c1x, dy = c2y - c1y, d = Math.hypot(dx, dy);
+      const rSum = r1 + r2, rDiff = Math.abs(r1 - r2), eps = 0.09;
+      document.getElementById("t7-r1v").textContent = fmt(r1, 1);
+      document.getElementById("t7-r2v").textContent = fmt(r2, 1);
+      document.getElementById("t7-d").textContent = fmt(d);
+      document.getElementById("t7-rr").textContent = `${fmt(rDiff, 1)} ～ ${fmt(rSum, 1)}`;
 
-    function drawExtendedLine(svg, cs, x1, y1, x2, y2, color, dash = "") {
-      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
-      if (len < 1e-6) return;
-      const ux = dx / len, uy = dy / len;
-      const attrs = { x1: cs.sx(x1 - ux * 15), y1: cs.sy(y1 - uy * 15), x2: cs.sx(x2 + ux * 15), y2: cs.sy(y2 + uy * 15), stroke: color, "stroke-width": "2" };
-      if (dash) attrs["stroke-dasharray"] = dash;
-      svg.appendChild(el("line", attrs));
-    }
+      drawGrid(cs);
+      if (d > 0.05) drawSeg(cs, c1x, c1y, c2x, c2y, "#94a3b8", 1.6, "4,3");
+      drawCirc(cs, c1x, c1y, r1, "#4f46e5", "rgba(79,70,229,0.07)");
+      drawCirc(cs, c2x, c2y, r2, "#e11d48", "rgba(225,29,72,0.07)");
 
-    function renderTab7() {
-      const r1 = parseFloat(t7R1.value), r2 = parseFloat(t7R2.value);
-      document.getElementById("t7-r1-val").textContent = fmtNum(r1, 1);
-      document.getElementById("t7-r2-val").textContent = fmtNum(r2, 1);
-
-      const dx = c2Pos.x - c1Pos.x, dy = c2Pos.y - c1Pos.y;
-      const d = Math.hypot(dx, dy);
-      const rSum = r1 + r2, rDiff = Math.abs(r1 - r2);
-      const eps = 0.09;
-
-      document.getElementById("t7-d-val").textContent = fmtNum(d, 2);
-      document.getElementById("t7-r-range").textContent = `|r₁−r₂|=${fmtNum(rDiff, 1)}, r₁+r₂=${fmtNum(rSum, 1)}`;
-
-      drawGrid(svg7, cs7, 1);
-
-      // 中心間線分
-      if (d > 0.05) {
-        svg7.appendChild(el("line", { x1: cs7.sx(c1Pos.x), y1: cs7.sy(c1Pos.y), x2: cs7.sx(c2Pos.x), y2: cs7.sy(c2Pos.y), stroke: "#94a3b8", "stroke-width": "1.6", "stroke-dasharray": "4,3" }));
-      }
-
-      // 2つの円
-      svg7.appendChild(el("circle", { cx: cs7.sx(c1Pos.x), cy: cs7.sy(c1Pos.y), r: r1 * cs7.scaleX, fill: "rgba(79,70,229,0.07)", stroke: "#4f46e5", "stroke-width": "2.4" }));
-      svg7.appendChild(el("circle", { cx: cs7.sx(c2Pos.x), cy: cs7.sy(c2Pos.y), r: r2 * cs7.scaleX, fill: "rgba(225,29,72,0.07)", stroke: "#e11d48", "stroke-width": "2.4" }));
-
-      const st = document.getElementById("t7-status");
-      const condText = document.getElementById("t7-cond-text");
-      const tanCount = document.getElementById("t7-tan-count");
-
-      const ux = d > 1e-6 ? dx / d : 1, uy = d > 1e-6 ? dy / d : 0;
-      const vx = -uy, vy = ux;
-
-      // 共通外接線（d > rDiff + eps のとき2本）
-      const drawExtTangents = () => {
-        const cosA = Math.max(-1, Math.min(1, (r1 - r2) / d));
-        const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+      const ux = d > 1e-6 ? dx / d : 1, uy = d > 1e-6 ? dy / d : 0, vx = -uy, vy = ux;
+      const drawExt = () => {
+        const cosA = clamp((r1 - r2) / d, -1, 1), sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
         [1, -1].forEach(s => {
           const nx = cosA * ux + s * sinA * vx, ny = cosA * uy + s * sinA * vy;
-          drawExtendedLine(svg7, cs7, c1Pos.x + r1 * nx, c1Pos.y + r1 * ny, c2Pos.x + r2 * nx, c2Pos.y + r2 * ny, "#059669");
+          drawInfLine(cs, nx, ny, -(nx * (c1x + r1 * nx) + ny * (c1y + r1 * ny)), "#059669", 2);
         });
       };
-
-      // 共通内接線（d > rSum + eps のとき2本）
-      const drawIntTangents = () => {
-        const cosB = Math.max(-1, Math.min(1, (r1 + r2) / d));
-        const sinB = Math.sqrt(Math.max(0, 1 - cosB * cosB));
+      const drawInt = () => {
+        const cosB = clamp((r1 + r2) / d, -1, 1), sinB = Math.sqrt(Math.max(0, 1 - cosB * cosB));
         [1, -1].forEach(s => {
           const nx = cosB * ux + s * sinB * vx, ny = cosB * uy + s * sinB * vy;
-          drawExtendedLine(svg7, cs7, c1Pos.x + r1 * nx, c1Pos.y + r1 * ny, c2Pos.x - r2 * nx, c2Pos.y - r2 * ny, "#d97706", "6,3");
+          drawInfLine(cs, nx, ny, -(nx * (c1x + r1 * nx) + ny * (c1y + r1 * ny)), "#d97706", 2, "6,3");
         });
       };
 
+      const st = document.getElementById("t7-st"), cond = document.getElementById("t7-cond"), cnt = document.getElementById("t7-cnt");
       if (d > rSum + eps) {
-        st.className = "status-banner status-emerald"; st.textContent = "① 互いに外部にある（共通接線：4本）";
-        condText.textContent = "d > r₁ + r₂"; tanCount.textContent = "4本";
-        drawExtTangents(); drawIntTangents();
+        st.className = "status st-em"; st.textContent = "① 互いに外部にある（共通接線：4本）"; cond.textContent = "d > r₁ + r₂"; cnt.textContent = "4本";
+        drawExt(); drawInt();
       } else if (Math.abs(d - rSum) <= eps) {
-        st.className = "status-banner status-amber"; st.textContent = "② 外接する（共通接線：3本）";
-        condText.textContent = "d = r₁ + r₂"; tanCount.textContent = "3本";
-        drawExtTangents();
-        const tx = c1Pos.x + r1 * ux, ty = c1Pos.y + r1 * uy;
-        drawExtendedLine(svg7, cs7, tx - vx, ty - vy, tx + vx, ty + vy, "#d97706", "6,3");
+        st.className = "status st-am"; st.textContent = "② 外接する（共通接線：3本）"; cond.textContent = "d = r₁ + r₂"; cnt.textContent = "3本";
+        drawExt(); drawInfLine(cs, ux, uy, -(ux * (c1x + r1 * ux) + uy * (c1y + r1 * uy)), "#d97706", 2, "6,3");
       } else if (d > rDiff + eps) {
-        st.className = "status-banner status-indigo"; st.textContent = "③ 2点で交わる（共通接線：2本）";
-        condText.textContent = "|r₁−r₂| < d < r₁+r₂"; tanCount.textContent = "2本";
-        drawExtTangents();
+        st.className = "status st-in"; st.textContent = "③ 2点で交わる（共通接線：2本）"; cond.textContent = "|r₁−r₂| < d < r₁+r₂"; cnt.textContent = "2本";
+        drawExt();
       } else if (Math.abs(d - rDiff) <= eps && d > 0.05) {
-        st.className = "status-banner status-amber"; st.textContent = "④ 内接する（共通接線：1本）";
-        condText.textContent = "d = |r₁ − r₂|"; tanCount.textContent = "1本";
+        st.className = "status st-am"; st.textContent = "④ 内接する（共通接線：1本）"; cond.textContent = "d = |r₁ − r₂|"; cnt.textContent = "1本";
         const dir = r1 >= r2 ? 1 : -1;
-        const tx = c1Pos.x + dir * r1 * ux, ty = c1Pos.y + dir * r1 * uy;
-        drawExtendedLine(svg7, cs7, tx - vx, ty - vy, tx + vx, ty + vy, "#059669");
+        drawInfLine(cs, ux, uy, -(ux * (c1x + dir * r1 * ux) + uy * (c1y + dir * r1 * uy)), "#059669", 2);
       } else {
-        st.className = "status-banner status-rose"; st.textContent = "⑤ 一方が他方の内部にある（共通接線：0本）";
-        condText.textContent = "d < |r₁ − r₂|"; tanCount.textContent = "0本";
+        st.className = "status st-ro"; st.textContent = "⑤ 一方が他方の内部にある（共通接線：0本）"; cond.textContent = "d < |r₁ − r₂|"; cnt.textContent = "0本";
       }
-
-      // 中心点
-      svg7.appendChild(el("circle", { cx: cs7.sx(c1Pos.x), cy: cs7.sy(c1Pos.y), r: 5, fill: "#4f46e5" }));
-      svg7.appendChild(el("circle", { cx: cs7.sx(c2Pos.x), cy: cs7.sy(c2Pos.y), r: 7, fill: "#e11d48", stroke: "#fff", "stroke-width": "2" }));
+      drawPt(cs, c1x, c1y, "#4f46e5", "C₁", 5);
+      drawPt(cs, c2x, c2y, "#e11d48", "C₂", 7);
     }
+  },
 
-    let drag7 = false;
-    svg7.addEventListener("pointerdown", e => { drag7 = true; const { gx, gy } = getGraphCoords(svg7, cs7, e); c2Pos.x = Math.max(-5, Math.min(5, gx)); c2Pos.y = Math.max(-5, Math.min(5, gy)); renderTab7(); });
-    window.addEventListener("pointermove", e => { if (!drag7) return; const { gx, gy } = getGraphCoords(svg7, cs7, e); c2Pos.x = Math.max(-5, Math.min(5, gx)); c2Pos.y = Math.max(-5, Math.min(5, gy)); renderTab7(); });
-    window.addEventListener("pointerup", () => drag7 = false);
-    [t7R1, t7R2].forEach(i => i.addEventListener("input", renderTab7));
-    document.getElementById("t7-snap-ext").addEventListener("click", () => { c2Pos = { x: c1Pos.x + parseFloat(t7R1.value) + parseFloat(t7R2.value), y: 0 }; renderTab7(); });
-    document.getElementById("t7-snap-int").addEventListener("click", () => { c2Pos = { x: c1Pos.x + Math.abs(parseFloat(t7R1.value) - parseFloat(t7R2.value)), y: 0 }; renderTab7(); });
-    document.getElementById("t7-snap-cross").addEventListener("click", () => { c2Pos = { x: c1Pos.x + (parseFloat(t7R1.value) + parseFloat(t7R2.value)) * 0.65, y: 0 }; renderTab7(); });
-    document.getElementById("t7-snap-conc").addEventListener("click", () => { c2Pos = { x: c1Pos.x, y: c1Pos.y }; renderTab7(); });
+  {
+    name: "8. 傾き型の最大最小",
+    title: "8. 傾き型の最大・最小：y / (x + 1) = k",
+    desc: "円領域 D: (x−2)² + (y−2)² ≤ 2 に対し、分数式を「定点 A(−1, 0) を通る直線の傾き k」に翻訳して回転させます。",
+    init() {
+      currentCS = makeCS(-2, 5.5, -1.5, 6);
+      setLegend([["#4f46e5", "円領域 D"], ["#e11d48", "定点 A(−1,0)"], ["#d97706", "直線 (ドラッグ可)"], ["#059669", "接点"]]);
+      const kMax = (6 + Math.sqrt(22)) / 7, kMin = (6 - Math.sqrt(22)) / 7;
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div id="t8-st" class="status st-em"></div>
+          <div class="cmp-grid">
+            <div class="cmp-box"><span class="tag">中心と直線の距離 d</span><div class="big" id="t8-d"></div><div class="sm">半径 r = √2 ≈ 1.41</div></div>
+            <div class="cmp-box"><span class="tag">共有点条件 d ≤ r</span><div class="big" id="t8-rel"></div><div class="sm">最大 ≈ ${fmt(kMax)} ／ 最小 ≈ ${fmt(kMin)}</div></div>
+          </div>
+          <div class="eq-box" id="t8-eq"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>傾き k（グラフ上ドラッグで回転可）</span><span class="val-b" id="t8-kv"></span></div><input type="range" id="t8-k" min="-0.4" max="2.2" step="0.01" value="${S.t8.k}"></div>
+          <div class="btn-row">
+            <button class="btn btn-a" id="t8-max">⬆ 最大（上の接線）</button>
+            <button class="btn btn-e" id="t8-min">⬇ 最小（下の接線）</button>
+          </div>
+        </div>
+        <div class="card"><div class="explain tip"><strong>💡 分数式の翻訳：</strong>y/(x+1) = k は「定点 A(−1, 0) と点 (x, y) を結ぶ直線の傾き」。直線 kx − y + k = 0 と中心 (2, 2) の距離が <strong>d = r（接する瞬間）</strong>に最大・最小をとります。</div></div>`;
+      document.getElementById("t8-k").oninput = e => { S.t8.k = +e.target.value; this.render(); };
+      document.getElementById("t8-max").onclick = () => { S.t8.k = kMax; document.getElementById("t8-k").value = kMax.toFixed(2); this.render(); };
+      document.getElementById("t8-min").onclick = () => { S.t8.k = kMin; document.getElementById("t8-k").value = kMin.toFixed(2); this.render(); };
+      dragHandler = (ev, p) => {
+        if (ev === "up" || p.gx <= -0.8) return;
+        S.t8.k = clamp(p.gy / (p.gx + 1), -0.4, 2.2);
+        document.getElementById("t8-k").value = S.t8.k.toFixed(2);
+        this.render();
+      };
+      this.render();
+    },
+    render() {
+      const k = S.t8.k, cs = currentCS, cx = 2, cy = 2, r = Math.SQRT2;
+      const d = Math.abs(3 * k - 2) / Math.sqrt(k * k + 1);
+      document.getElementById("t8-kv").textContent = fmt(k);
+      document.getElementById("t8-d").textContent = fmt(d);
+      document.getElementById("t8-eq").textContent = `直線：y = ${fmt(k)}(x + 1)`;
 
-    /* =========================================================
-       タブ8：傾き型の最大・最小（NEW）
-       ========================================================= */
-    const cs8 = createCoordSystem(-2, 6, -1.5, 6.5), svg8 = document.getElementById("svg-tab8"), t8K = document.getElementById("t8-k");
-    function renderTab8() {
-      const k = parseFloat(t8K.value);
-      document.getElementById("t8-k-val").textContent = fmtNum(k, 2);
-      document.getElementById("t8-eq-line").innerHTML = `<i>y</i> = ${fmtNum(k, 2)}(<i>x</i> + 1)`;
-
-      // 円 (x-3)^2 + (y-2)^2 <= 2, 定点 A(-1, 0)
-      const cx = 3, cy = 2, r = Math.SQRT2;
-      const d = Math.abs(k * cx - cy + k) / Math.sqrt(k * k + 1);
-      document.getElementById("t8-d-val").textContent = fmtNum(d, 2);
-
-      const st = document.getElementById("t8-status"), rel = document.getElementById("t8-cond-rel");
-      const eps = 0.03;
-      if (Math.abs(d - r) <= eps) {
-        st.className = "status-banner status-amber";
-        st.textContent = k > 0.5 ? "上の接線！最大値 k = 1 に到達！" : "下の接線！最小値 k = 1/7 に到達！";
-        rel.innerHTML = '<span class="math"><i>d</i> = <i>r</i></span>';
+      const st = document.getElementById("t8-st"), rel = document.getElementById("t8-rel");
+      if (Math.abs(d - r) <= 0.035) {
+        st.className = "status st-am"; st.textContent = k > 0.8 ? "上の接線！最大値に到達！" : "下の接線！最小値に到達！";
+        rel.textContent = "d = r";
       } else if (d < r) {
-        st.className = "status-banner status-emerald"; st.textContent = "領域 D と共有点あり（この傾き k は実現可能！）";
-        rel.innerHTML = '<span class="math"><i>d</i> &lt; <i>r</i></span>';
+        st.className = "status st-em"; st.textContent = "領域 D と共有点あり（実現可能！）"; rel.textContent = "d < r";
       } else {
-        st.className = "status-banner status-rose"; st.textContent = "共有点なし（領域 D の外なので実現不可）";
-        rel.innerHTML = '<span class="math"><i>d</i> &gt; <i>r</i></span>';
+        st.className = "status st-ro"; st.textContent = "共有点なし（領域 D の外）"; rel.textContent = "d > r";
       }
 
-      drawGrid(svg8, cs8, 1);
-      svg8.appendChild(el("circle", { cx: cs8.sx(cx), cy: cs8.sy(cy), r: r * cs8.scaleX, fill: "rgba(79,70,229,0.14)", stroke: "#4f46e5", "stroke-width": "2.4" }));
-      svg8.appendChild(el("line", { x1: cs8.sx(-2), y1: cs8.sy(k * (-1)), x2: cs8.sx(6), y2: cs8.sy(k * 7), stroke: "#d97706", "stroke-width": "2.6" }));
-
-      // 中心からの垂線
-      const denom = k * k + 1, num = k * cx - cy + k;
-      const hx = cx - k * num / denom, hy = cy + num / denom;
-      svg8.appendChild(el("line", { x1: cs8.sx(cx), y1: cs8.sy(cy), x2: cs8.sx(hx), y2: cs8.sy(hy), stroke: "#94a3b8", "stroke-width": "1.6", "stroke-dasharray": "4,3" }));
-      if (Math.abs(d - r) <= eps) {
-        svg8.appendChild(el("circle", { cx: cs8.sx(hx), cy: cs8.sy(hy), r: 6, fill: "#059669", stroke: "#fff", "stroke-width": "2" }));
-      }
-      svg8.appendChild(el("circle", { cx: cs8.sx(-1), cy: cs8.sy(0), r: 6.5, fill: "#e11d48", stroke: "#fff", "stroke-width": "2" }));
-      svg8.appendChild(el("text", { x: cs8.sx(-1) - 18, y: cs8.sy(0) + 18, fill: "#e11d48", "font-size": "12", "font-weight": "bold" }, "A(−1,0)"));
+      drawGrid(cs);
+      drawCirc(cs, cx, cy, r, "#4f46e5", "rgba(79,70,229,0.14)");
+      drawInfLine(cs, k, -1, k, "#d97706", 2.6);
+      const num = 3 * k - 2, den = k * k + 1, hx = cx - k * num / den, hy = cy + num / den;
+      drawSeg(cs, cx, cy, hx, hy, "#94a3b8", 1.5, "4,3");
+      if (Math.abs(d - r) <= 0.035) drawPt(cs, hx, hy, "#059669", "接点", 6);
+      drawPt(cs, -1, 0, "#e11d48", "A(−1,0)", 6.5, -16, 18);
     }
-    let drag8 = false;
-    function updateT8(e) {
-      const { gx, gy } = getGraphCoords(svg8, cs8, e);
-      if (gx > -0.8) {
-        const k = gy / (gx + 1);
-        t8K.value = Math.max(-0.5, Math.min(1.6, k)).toFixed(2);
-        renderTab8();
-      }
-    }
-    svg8.addEventListener("pointerdown", e => { drag8 = true; updateT8(e); });
-    window.addEventListener("pointermove", e => { if (drag8) updateT8(e); });
-    window.addEventListener("pointerup", () => drag8 = false);
-    t8K.addEventListener("input", renderTab8);
-    document.getElementById("t8-btn-max").addEventListener("click", () => { t8K.value = "1.00"; renderTab8(); });
-    document.getElementById("t8-btn-min").addEventListener("click", () => { t8K.value = (1 / 7).toFixed(2); renderTab8(); });
+  },
 
-    /* =========================================================
-       タブ9：積の領域（市松模様）（NEW）
-       ========================================================= */
-    const cs9 = createCoordSystem(-5, 5, -5, 5);
-    const canvas9 = document.getElementById("canvas-tab9"), ctx9 = canvas9.getContext("2d"), svg9 = document.getElementById("svg-tab9");
-    let t9Pat = "circleLine", t9Ineq = "le", t9P = { x: 1.5, y: 2.5 };
-
-    const t9Defs = {
-      circleLine: {
-        f: (x, y) => x * x + y * y - 9,
-        g: (x, y) => y - x,
-        eq: '<span class="math">(<i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> − 9)(<i>y</i> − <i>x</i>)</span>',
-        drawBound: (svg) => {
-          svg.appendChild(el("circle", { cx: cs9.sx(0), cy: cs9.sy(0), r: 3 * cs9.scaleX, fill: "none", stroke: "#4f46e5", "stroke-width": "2.4" }));
-          svg.appendChild(el("line", { x1: cs9.sx(-5), y1: cs9.sy(-5), x2: cs9.sx(5), y2: cs9.sy(5), stroke: "#d97706", "stroke-width": "2.4" }));
-        }
-      },
-      twoLines: {
-        f: (x, y) => y - x,
-        g: (x, y) => y + x - 2,
-        eq: '<span class="math">(<i>y</i> − <i>x</i>)(<i>y</i> + <i>x</i> − 2)</span>',
-        drawBound: (svg) => {
-          svg.appendChild(el("line", { x1: cs9.sx(-5), y1: cs9.sy(-5), x2: cs9.sx(5), y2: cs9.sy(5), stroke: "#4f46e5", "stroke-width": "2.4" }));
-          svg.appendChild(el("line", { x1: cs9.sx(-5), y1: cs9.sy(7), x2: cs9.sx(5), y2: cs9.sy(-3), stroke: "#d97706", "stroke-width": "2.4" }));
-        }
-      },
-      parabolaLine: {
-        f: (x, y) => y - 0.3 * x * x + 2,
-        g: (x, y) => y - 0.5 * x,
-        eq: '<span class="math">(<i>y</i> − 0.3<i>x</i><sup>2</sup> + 2)(<i>y</i> − 0.5<i>x</i>)</span>',
-        drawBound: (svg) => {
-          let d = "";
-          for (let x = -5; x <= 5; x += 0.1) d += `${d === "" ? "M" : "L"} ${cs9.sx(x).toFixed(1)} ${cs9.sy(0.3 * x * x - 2).toFixed(1)} `;
-          svg.appendChild(el("path", { d, fill: "none", stroke: "#4f46e5", "stroke-width": "2.4" }));
-          svg.appendChild(el("line", { x1: cs9.sx(-5), y1: cs9.sy(-2.5), x2: cs9.sx(5), y2: cs9.sy(2.5), stroke: "#d97706", "stroke-width": "2.4" }));
-        }
-      }
-    };
-
-    function renderTab9Canvas() {
-      const def = t9Defs[t9Pat];
-      const img = ctx9.createImageData(400, 400);
-      const data = img.data;
+  {
+    name: "9. 積の領域",
+    title: "9. 積の領域（市松模様）：f(x, y)・g(x, y) ≤ 0",
+    desc: "グラフ上をクリック／ドラッグして、境界線をまたぐたびに符号が反転し市松模様になる仕組みを検証します。",
+    init() {
+      currentCS = makeCS(-5, 5, -5, 5);
+      canvas.style.display = "block";
+      setLegend([["rgba(5,150,105,0.45)", "満たす領域"], ["#4f46e5", "f = 0"], ["#d97706", "g = 0"], ["#e11d48", "点 P (ドラッグ可)"]]);
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div class="mode-bar">
+            <button class="mode-btn ${S.t9.pat === "circleLine" ? "active" : ""}" data-p="circleLine">① 円×直線</button>
+            <button class="mode-btn ${S.t9.pat === "twoLines" ? "active" : ""}" data-p="twoLines">② 2直線</button>
+            <button class="mode-btn ${S.t9.pat === "parabolaLine" ? "active" : ""}" data-p="parabolaLine">③ 放物線×直線</button>
+          </div>
+          <div class="mode-bar">
+            <button class="mode-btn ${S.t9.ineq === "le" ? "active" : ""}" data-q="le">f・g ≤ 0（異符号）</button>
+            <button class="mode-btn ${S.t9.ineq === "ge" ? "active" : ""}" data-q="ge">f・g ≥ 0（同符号）</button>
+          </div>
+          <div id="t9-st" class="status st-em"></div>
+          <div class="eq-box" id="t9-eq"></div>
+          <div class="sign-grid">
+            <div class="sign-card"><div>f(x,y)</div><div class="sgn" id="t9-fs"></div><div id="t9-fv"></div></div>
+            <div class="sign-card"><div>g(x,y)</div><div class="sgn" id="t9-gs"></div><div id="t9-gv"></div></div>
+            <div class="sign-card"><div>積 f・g</div><div class="sgn" id="t9-ps"></div><div id="t9-pv"></div></div>
+          </div>
+          <div class="eq-box" style="margin-bottom:0">検証点 P：<strong id="t9-pc"></strong></div>
+        </div>
+        <div class="card"><div class="explain"><strong>💡 市松模様の理由：</strong>境界線を1本またぐと f または g の符号だけが反転するため、積 f・g の符号も交互に反転します。</div></div>`;
+      ctrlCol.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { S.t9.pat = b.dataset.p; this.init(); });
+      ctrlCol.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { S.t9.ineq = b.dataset.q; this.init(); });
+      dragHandler = (ev, p) => {
+        if (ev === "up") return;
+        S.t9.px = clamp(p.gx, -4.8, 4.8); S.t9.py = clamp(p.gy, -4.8, 4.8);
+        this.render();
+      };
+      this.paintCanvas(); this.render();
+    },
+    getDef() {
+      return {
+        circleLine: { f: (x, y) => x * x + y * y - 9, g: (x, y) => y - x, eq: "(x² + y² − 9)(y − x)" },
+        twoLines: { f: (x, y) => y - x, g: (x, y) => y + x - 2, eq: "(y − x)(y + x − 2)" },
+        parabolaLine: { f: (x, y) => y - 0.3 * x * x + 2, g: (x, y) => y - 0.5 * x, eq: "(y − 0.3x² + 2)(y − 0.5x)" }
+      }[S.t9.pat];
+    },
+    paintCanvas() {
+      const def = this.getDef(), cs = currentCS, img = ctx.createImageData(400, 400), d = img.data;
       for (let py = 0; py < 400; py++) {
-        const y = cs9.maxY - (py / 400) * (cs9.maxY - cs9.minY);
+        const y = cs.gy(py);
         for (let px = 0; px < 400; px++) {
-          const x = cs9.minX + (px / 400) * (cs9.maxX - cs9.minX);
-          const prod = def.f(x, y) * def.g(x, y);
-          const ok = t9Ineq === "le" ? prod <= 0 : prod >= 0;
-          if (ok) {
-            const idx = (py * 400 + px) * 4;
-            data[idx] = 16; data[idx + 1] = 185; data[idx + 2] = 129; data[idx + 3] = 58;
+          const prod = def.f(cs.gx(px), y) * def.g(cs.gx(px), y);
+          if (S.t9.ineq === "le" ? prod <= 0 : prod >= 0) {
+            const i = (py * 400 + px) * 4;
+            d[i] = 16; d[i + 1] = 185; d[i + 2] = 129; d[i + 3] = 62;
           }
         }
       }
-      ctx9.putImageData(img, 0, 0);
-    }
-
-    function renderTab9() {
-      const def = t9Defs[t9Pat];
-      document.getElementById("t9-eq-box").innerHTML = `<span>対象不等式：</span><span>${def.eq} <span class="math">${t9Ineq === "le" ? "≤ 0" : "≥ 0"}</span></span>`;
-      drawGrid(svg9, cs9, 1);
-      def.drawBound(svg9);
-      svg9.appendChild(el("circle", { cx: cs9.sx(t9P.x), cy: cs9.sy(t9P.y), r: 7, fill: "#e11d48", stroke: "#fff", "stroke-width": "2" }));
-
-      const fv = def.f(t9P.x, t9P.y), gv = def.g(t9P.x, t9P.y), fg = fv * gv;
-      const setSign = (idS, idV, val) => {
-        const sEl = document.getElementById(idS);
-        sEl.textContent = Math.abs(val) < 0.05 ? "0" : (val > 0 ? "＋" : "−");
-        sEl.style.color = val > 0.05 ? "#4f46e5" : (val < -0.05 ? "#e11d48" : "#d97706");
-        document.getElementById(idV).textContent = fmtNum(val, 2);
-      };
-      setSign("t9-f-sgn", "t9-f-val", fv);
-      setSign("t9-g-sgn", "t9-g-val", gv);
-      setSign("t9-fg-sgn", "t9-fg-val", fg);
-      document.getElementById("t9-p-coord").textContent = `(${fmtNum(t9P.x, 1)}, ${fmtNum(t9P.y, 1)})`;
-
-      const ok = t9Ineq === "le" ? fg <= 0.05 : fg >= -0.05;
-      const st = document.getElementById("t9-status");
-      st.className = ok ? "status-banner status-emerald" : "status-banner status-rose";
-      st.textContent = ok ? "点 P は条件を満たす（塗りつぶし領域内！）" : "点 P は条件を満たさない（領域外）";
-    }
-
-    document.querySelectorAll("[data-t9pat]").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll("[data-t9pat]").forEach(x => x.classList.remove("active"));
-      b.classList.add("active"); t9Pat = b.dataset.t9pat; renderTab9Canvas(); renderTab9();
-    }));
-    document.querySelectorAll("[data-t9ineq]").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll("[data-t9ineq]").forEach(x => x.classList.remove("active"));
-      b.classList.add("active"); t9Ineq = b.dataset.t9ineq; renderTab9Canvas(); renderTab9();
-    }));
-    let drag9 = false;
-    svg9.addEventListener("pointerdown", e => { drag9 = true; const { gx, gy } = getGraphCoords(svg9, cs9, e); t9P = { x: Math.max(-4.8, Math.min(4.8, gx)), y: Math.max(-4.8, Math.min(4.8, gy)) }; renderTab9(); });
-    window.addEventListener("pointermove", e => { if (!drag9) return; const { gx, gy } = getGraphCoords(svg9, cs9, e); t9P = { x: Math.max(-4.8, Math.min(4.8, gx)), y: Math.max(-4.8, Math.min(4.8, gy)) }; renderTab9(); });
-    window.addEventListener("pointerup", () => drag9 = false);
-
-    /* =========================================================
-       タブ10：翻訳チェッククイズ（全11問）
-       ========================================================= */
-    const quizData = [
-      { q: '円と直線が接する条件を求める際、最も計算が楽になりやすい翻訳はどれ？', options: ['連立して判別式 D = 0 を展開する', '中心と直線の距離 d を求め、d = r とおく', '直線の傾きと半径をかけて −1 とおく', 'y = 0 を代入して解く'], answer: 1, explain: '「接する ⇔ 中心と直線の距離 d = r」を使うのが最も計算ミスが少なく高速です。' },
-      { q: 'パラメータ m を消去して軌跡の方程式を得た後、「除外点」を調べる必要があるのはなぜ？', options: ['文字消去は必要条件にすぎず、対応する実数 m が存在しない点が混ざる可能性があるから', '円は必ず原点を除くルールがあるから', 'm が負のときは図形が描けないから', '交点は必ず2個あるから'], answer: 0, explain: '文字消去だけでは「逆（十分条件）」が保証されないため、実数 m の存在確認が必要です。' },
-      { q: '領域 D 内で 2x + y の最大値を求めるとき、2x + y = k とおきます。k の図形的な意味は？', options: ['直線 y = −2x + k の傾き', '直線 y = −2x + k の y 切片', '原点からの距離', '領域 D の面積'], answer: 1, explain: 'y = −2x + k と変形すると、k は傾き −2 の直線の y 切片を表します。' },
-      { q: '2定点 A, B からの距離の比 AP : BP = 1 : k の軌跡が「直線」になるのは？', options: ['k = 0 のとき', 'k = 1 のとき（垂直二等分線）', 'k = 2 のとき', 'k < 0 のとき'], answer: 1, explain: 'k = 1 のとき AP = BP となり、2乗の項が消えて垂直二等分線になります。' },
-      { q: '円の外部の点 P(x₁, y₁) に対し、式 x₁x + y₁y = r² が表す図形はどれ？', options: ['点 P を通る接線そのもの', '点 P から引いた2本の接線の「2接点を結ぶ直線（極線）」', '原点と P を結ぶ直線', 'P を中心とする円'], answer: 1, explain: '円外の点に対しては、2つの接点を結ぶ直線（極線）の方程式になります。' },
-      { q: '2円の束 C₁ + kC₂ = 0 について正しい記述は？', options: ['k = −1 のとき、2交点を通る直線（根軸）になる', 'k = 0 のとき、円 C₂ になる', 'C₁ も C₂ もすべて表せる', 'どんな k でも必ず円になる'], answer: 0, explain: 'k = −1 で x², y² が消えて直線になります。また C₂ 自体は表せません。' },
-      { q: '直線 y = 2tx − t² が点 (X, Y) を通過する条件を「逆像法」で翻訳すると？', options: ['x の2次方程式が実数解を持つ条件', 't の2次方程式 t² − 2Xt + Y = 0 が実数解 t を持つ条件（D/4 = X² − Y ≥ 0）', 't = 0 を代入して Y = 0 となる条件', '傾き 2t > 0 となる条件'], answer: 1, explain: '「点を通る ⇔ 対応する実数 t が存在する」と翻訳し、t の2次方程式の判別式 D ≥ 0 を使います。' },
-      { q: '命題「P ならば Q」が真であることを領域で翻訳すると？', options: ['領域 P と Q に共通部分がある', '領域 P が領域 Q の中にすっぽり含まれている（P ⊂ Q）', '領域 Q が P に含まれている', 'P と Q が接している'], answer: 1, explain: '十分条件（p ⇒ q）は、図形では包含関係 P ⊂ Q に翻訳されます。' },
-      { q: '【NEW：2円の位置関係】2つの円が「外接」しているとき、共通接線は全部で何本引ける？', options: ['4本', '3本（共通外接線2本＋共通内接線1本）', '2本', '1本'], answer: 1, explain: '外接（d = r₁ + r₂）のときは、共通外接線2本と接点を通る共通内接線1本の計3本です。' },
-      { q: '【NEW：傾き型】領域 D 内で分数式 (y − 1) / (x − 2) の最大値を求めるとき、この式を = k とおくと図形的には何を表す？', options: ['点 (2, 1) を中心とする円の半径', '定点 (2, 1) と領域内の点 (x, y) を結ぶ直線の「傾き」', '直線 y = 2x + 1 の切片', '2点間の距離'], answer: 1, explain: 'y − 1 = k(x − 2) と変形でき、定点 (2, 1) を通る直線の傾き k を表します。' },
-      { q: '【NEW：積の領域】不等式 f(x, y)・g(x, y) ≤ 0 の領域が市松模様になる理由は？', options: ['境界線を1本またぐたびに、どちらか一方の符号が反転して積の符号も反転するから', '常に原点を含むから', '2つの図形が必ず直交するから', 'f と g が常に正になるから'], answer: 0, explain: '境界をまたぐと f または g の符号が反転するため、正×負（領域内）と正×正・負×負（領域外）が交互に現れます。' }
-    ];
-
-    let qIdx = 0, qScore = 0;
-    function renderQuiz() {
-      const item = quizData[qIdx];
-      document.getElementById("quiz-counter").textContent = `第 ${qIdx + 1} 問 / 全 ${quizData.length} 問`;
-      document.getElementById("quiz-score-live").textContent = `正解: ${qScore}`;
-      document.getElementById("quiz-progress-fill").style.width = `${(qIdx / quizData.length) * 100}%`;
-      document.getElementById("quiz-question").innerHTML = item.q;
-      const box = document.getElementById("quiz-options"); box.innerHTML = "";
-      document.getElementById("quiz-feedback").classList.remove("show");
-      item.options.forEach((txt, i) => {
-        const b = document.createElement("button"); b.className = "quiz-opt"; b.textContent = txt;
-        b.addEventListener("click", () => {
-          document.querySelectorAll(".quiz-opt").forEach((x, idx) => { x.disabled = true; if (idx === item.answer) x.classList.add("correct"); });
-          const ok = i === item.answer;
-          if (ok) { qScore++; document.getElementById("quiz-score-live").textContent = `正解: ${qScore}`; } else b.classList.add("wrong");
-          const ft = document.getElementById("quiz-fb-title");
-          ft.textContent = ok ? "⭕ 正解！ナイス翻訳です！" : "❌ おしい！ここがポイント";
-          ft.style.color = ok ? "#059669" : "#e11d48";
-          document.getElementById("quiz-fb-text").textContent = item.explain;
-          document.getElementById("quiz-next-btn").textContent = qIdx < quizData.length - 1 ? "次の問題へ →" : "結果を見る →";
-          document.getElementById("quiz-feedback").classList.add("show");
-        });
-        box.appendChild(b);
-      });
-    }
-    document.getElementById("quiz-next-btn").addEventListener("click", () => {
-      qIdx++;
-      if (qIdx < quizData.length) renderQuiz();
+      ctx.putImageData(img, 0, 0);
+    },
+    render() {
+      const def = this.getDef(), cs = currentCS, { px, py } = S.t9;
+      drawGrid(cs);
+      if (S.t9.pat === "circleLine") { drawCirc(cs, 0, 0, 3, "#4f46e5"); drawInfLine(cs, 1, -1, 0, "#d97706"); }
+      else if (S.t9.pat === "twoLines") { drawInfLine(cs, 1, -1, 0, "#4f46e5"); drawInfLine(cs, 1, 1, -2, "#d97706"); }
       else {
-        document.getElementById("quiz-progress-fill").style.width = "100%";
-        document.getElementById("quiz-body").style.display = "none";
-        document.getElementById("quiz-result").style.display = "block";
-        document.getElementById("quiz-final-score").textContent = `${qScore} / ${quizData.length}`;
-        document.getElementById("quiz-final-msg").textContent = qScore === quizData.length
-          ? "全問正解！図形と方程式の翻訳センスが完璧に身についています！"
-          : "間違えたテーマのタブに戻って、グラフを動かしながら確認してみましょう！";
+        let p = ""; for (let x = -5; x <= 5; x += 0.1) p += `${p ? "L" : "M"} ${cs.sx(x).toFixed(1)} ${cs.sy(0.3 * x * x - 2).toFixed(1)} `;
+        svg.appendChild(el("path", { d: p, fill: "none", stroke: "#4f46e5", "stroke-width": 2.4 }));
+        drawInfLine(cs, 0.5, -1, 0, "#d97706");
       }
-    });
-    document.getElementById("quiz-retry-btn").addEventListener("click", () => {
-      qIdx = 0; qScore = 0;
-      document.getElementById("quiz-body").style.display = "block";
-      document.getElementById("quiz-result").style.display = "none";
-      renderQuiz();
-    });
+      drawPt(cs, px, py, "#e11d48", "P", 7);
 
-    /* =========================================================
-       初期描画
-       ========================================================= */
-    renderTab1(); renderTab2(); renderTab3(); renderTab4(); renderTab5();
-    renderTab6(); renderTab7(); renderTab8(); renderTab9Canvas(); renderTab9(); renderQuiz();
-  </script>
+      const fv = def.f(px, py), gv = def.g(px, py), prod = fv * gv;
+      const setS = (sId, vId, v) => {
+        const s = document.getElementById(sId);
+        s.textContent = Math.abs(v) < 0.05 ? "0" : v > 0 ? "＋" : "−";
+        s.style.color = v > 0.05 ? "#4f46e5" : v < -0.05 ? "#e11d48" : "#d97706";
+        document.getElementById(vId).textContent = fmt(v);
+      };
+      setS("t9-fs", "t9-fv", fv); setS("t9-gs", "t9-gv", gv); setS("t9-ps", "t9-pv", prod);
+      document.getElementById("t9-eq").textContent = `不等式：${def.eq} ${S.t9.ineq === "le" ? "≤ 0" : "≥ 0"}`;
+      document.getElementById("t9-pc").textContent = `(${fmt(px, 1)}, ${fmt(py, 1)})`;
+      const ok = S.t9.ineq === "le" ? prod <= 0.05 : prod >= -0.05;
+      const st = document.getElementById("t9-st");
+      st.className = "status " + (ok ? "st-em" : "st-ro");
+      st.textContent = ok ? "点 P は領域内（条件を満たす！）" : "点 P は領域外";
+    }
+  },
+
+  {
+    name: "10. 折れ線の最短距離",
+    title: "10. 対称移動と「折れ線の最短距離」：AP + PB",
+    desc: "直線 l 上の点 P や点 A, B をドラッグして、対称点 A' をとると最短位置が一目でわかる理由を体感します。",
+    init() {
+      currentCS = makeCS(-5, 5, -5, 5);
+      setLegend([["#4f46e5", "A, B (ドラッグ可)"], ["#e11d48", "P (直線上ドラッグ)"], ["#059669", "対称点 A'・最短 A'B"]]);
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div class="mode-bar">
+            <button class="mode-btn ${S.t10.line === "xaxis" ? "active" : ""}" id="t10-lx">直線 l：x軸 (y = 0)</button>
+            <button class="mode-btn ${S.t10.line === "yex" ? "active" : ""}" id="t10-ly">直線 l：y = x</button>
+          </div>
+          <div id="t10-st" class="status st-in"></div>
+          <div class="cmp-grid">
+            <div class="cmp-box"><span class="tag">現在の AP + PB</span><div class="big" id="t10-cur"></div><div class="sm" id="t10-sub"></div></div>
+            <div class="cmp-box"><span class="tag">理論上の最短 (A'B)</span><div class="big" style="color:var(--emerald)" id="t10-min"></div><div class="sm" id="t10-diff"></div></div>
+          </div>
+          <div class="meter">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;"><span>最短への近さ</span><span id="t10-ml"></span></div>
+            <div class="meter-bar"><div class="meter-fill" id="t10-mf"></div></div>
+          </div>
+          <label class="chk-row"><input type="checkbox" id="t10-sym" ${S.t10.sym ? "checked" : ""}>対称点 A' と補助線 (A'P, A'B) を表示</label>
+          <div class="btn-row">
+            <button class="btn btn-e" id="t10-snap">✨ 最短位置にスナップ</button>
+            <button class="btn" id="t10-rst">リセット</button>
+          </div>
+        </div>
+        <div class="card"><div class="explain tip"><strong>💡 対称点の威力：</strong>常に <strong>AP = A'P</strong> なので、AP + PB = A'P + PB ≥ A'B。3点 <strong>A', P, B が一直線に並んだ瞬間</strong>に最小になります。</div></div>`;
+      const setLine = l => {
+        S.t10.line = l;
+        if (l === "xaxis") Object.assign(S.t10, { ax: -3, ay: 2, bx: 2, by: 3, pt: 0.5 });
+        else Object.assign(S.t10, { ax: -2, ay: 3, bx: 0, by: 4, pt: -1 });
+        this.init();
+      };
+      document.getElementById("t10-lx").onclick = () => setLine("xaxis");
+      document.getElementById("t10-ly").onclick = () => setLine("yex");
+      document.getElementById("t10-sym").onchange = e => { S.t10.sym = e.target.checked; this.render(); };
+      document.getElementById("t10-snap").onclick = () => { S.t10.pt = this.calc().optT; this.render(); };
+      document.getElementById("t10-rst").onclick = () => setLine(S.t10.line);
+      dragHandler = (ev, p) => {
+        if (ev === "up") { S.t10.target = null; return; }
+        const { P } = this.calc();
+        if (ev === "down") {
+          const dA = Math.hypot(p.gx - S.t10.ax, p.gy - S.t10.ay), dB = Math.hypot(p.gx - S.t10.bx, p.gy - S.t10.by), dP = Math.hypot(p.gx - P.x, p.gy - P.y);
+          if (dA < 0.8 && dA <= dB && dA <= dP) S.t10.target = "A";
+          else if (dB < 0.8 && dB <= dP) S.t10.target = "B";
+          else S.t10.target = "P";
+        }
+        const x = clamp(p.gx, -4.5, 4.5), y = clamp(p.gy, -4.5, 4.5);
+        if (S.t10.target === "A") { S.t10.ax = x; S.t10.ay = y; }
+        else if (S.t10.target === "B") { S.t10.bx = x; S.t10.by = y; }
+        else S.t10.pt = clamp(S.t10.line === "xaxis" ? p.gx : (p.gx + p.gy) / 2, -4.5, 4.5);
+        this.render();
+      };
+      this.render();
+    },
+    calc() {
+      const { line, ax, ay, bx, by, pt } = S.t10;
+      const P = line === "xaxis" ? { x: pt, y: 0 } : { x: pt, y: pt };
+      const A2 = line === "xaxis" ? { x: ax, y: -ay } : { x: ay, y: ax };
+      let optT = 0;
+      if (line === "xaxis") {
+        const den = by - A2.y;
+        optT = Math.abs(den) > 0.05 ? A2.x + (-A2.y / den) * (bx - A2.x) : (ax + bx) / 2;
+      } else {
+        const den = (bx - A2.x) - (by - A2.y);
+        const s = Math.abs(den) > 0.05 ? (A2.y - A2.x) / den : 0.5;
+        optT = A2.x + s * (bx - A2.x);
+      }
+      return { P, A2, optT: clamp(optT, -4.5, 4.5) };
+    },
+    render() {
+      const cs = currentCS, { line, ax, ay, bx, by, sym } = S.t10, { P, A2 } = this.calc();
+      const ap = Math.hypot(P.x - ax, P.y - ay), pb = Math.hypot(bx - P.x, by - P.y);
+      const cur = ap + pb, minL = Math.hypot(bx - A2.x, by - A2.y), diff = Math.max(0, cur - minL);
+      document.getElementById("t10-cur").textContent = fmt(cur);
+      document.getElementById("t10-sub").textContent = `AP=${fmt(ap)}, PB=${fmt(pb)}`;
+      document.getElementById("t10-min").textContent = fmt(minL);
+      document.getElementById("t10-diff").textContent = diff < 0.03 ? "±0.00（最短！）" : `+${fmt(diff)}`;
+
+      const fill = document.getElementById("t10-mf");
+      fill.style.width = clamp((minL / Math.max(cur, 0.01)) * 100, 10, 100) + "%";
+      fill.style.background = diff < 0.03 ? "#059669" : "#d97706";
+      document.getElementById("t10-ml").textContent = diff < 0.03 ? "✨ 最短に一致！" : "まだ縮められる";
+      const st = document.getElementById("t10-st");
+      st.className = "status " + (diff < 0.03 ? "st-em" : "st-in");
+      st.textContent = diff < 0.03 ? "✨ A', P, B が一直線！最短距離に到達！" : "P を直線上でドラッグして最小にしてみよう";
+
+      drawGrid(cs);
+      if (line === "xaxis") drawInfLine(cs, 0, 1, 0, "#4f46e5", 2.6);
+      else drawInfLine(cs, 1, -1, 0, "#4f46e5", 2.6);
+      if (sym) {
+        drawSeg(cs, ax, ay, A2.x, A2.y, "#94a3b8", 1.5, "4,3");
+        drawSeg(cs, A2.x, A2.y, bx, by, "#059669", 2.4, "6,3");
+        drawSeg(cs, A2.x, A2.y, P.x, P.y, "#059669", 1.8);
+        drawPt(cs, A2.x, A2.y, "#059669", "A'", 6);
+      }
+      drawSeg(cs, ax, ay, P.x, P.y, "#d97706", 2.8);
+      drawSeg(cs, P.x, P.y, bx, by, "#d97706", 2.8);
+      drawPt(cs, ax, ay, "#4f46e5", "A", 7, -14, -8);
+      drawPt(cs, bx, by, "#4f46e5", "B", 7);
+      drawPt(cs, P.x, P.y, "#e11d48", "P", 7.5, 8, 16);
+    }
+  },
+
+  {
+    name: "11. 内分・外分・重心",
+    title: "11. 内分点・外分点と三角形の重心",
+    desc: "点 A, B（重心モードでは C も）をドラッグし、比 m:n で外分点が左右どちらへ飛ぶか・重心が3頂点の平均になる様子を体感します。",
+    init() {
+      currentCS = makeCS(-6, 6, -6, 6);
+      const isDiv = S.t11.mode === "div";
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div class="mode-bar">
+            <button class="mode-btn ${isDiv ? "active" : ""}" id="t11-mD">① 内分点・外分点</button>
+            <button class="mode-btn ${!isDiv ? "active" : ""}" id="t11-mC">② 三角形の重心</button>
+          </div>
+          <div id="t11-body"></div>
+        </div>
+        <div class="card"><div class="explain ${isDiv ? "" : "tip"}" id="t11-exp"></div></div>`;
+      document.getElementById("t11-mD").onclick = () => { S.t11.mode = "div"; this.init(); };
+      document.getElementById("t11-mC").onclick = () => { S.t11.mode = "cent"; this.init(); };
+
+      const body = document.getElementById("t11-body");
+      if (isDiv) {
+        setLegend([["#4f46e5", "A, B (ドラッグ可)"], ["#059669", "内分点 P"], ["#d97706", "外分点 Q"]]);
+        body.innerHTML = `
+          <div id="t11-st" class="status st-em"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>比 m</span><span class="val-b" id="t11-mv"></span></div><input type="range" id="t11-m" min="1" max="9" step="1" value="${S.t11.m}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>比 n</span><span class="val-b" id="t11-nv"></span></div><input type="range" id="t11-n" min="1" max="9" step="1" value="${S.t11.n}"></div>
+          <div class="cmp-grid">
+            <div class="cmp-box"><span class="tag">内分点 P = (nA+mB)/(m+n)</span><div class="big" style="color:var(--emerald)" id="t11-pc"></div></div>
+            <div class="cmp-box"><span class="tag">外分点 Q = (−nA+mB)/(m−n)</span><div class="big" style="color:var(--amber)" id="t11-qc"></div></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="t11-gt">m &gt; n (3:1)</button>
+            <button class="btn" id="t11-lt">m &lt; n (1:3)</button>
+            <button class="btn btn-a" id="t11-eq">m = n (2:2)</button>
+          </div>`;
+        document.getElementById("t11-exp").innerHTML = "<strong>💡 外分点の覚え方：</strong>m &gt; n なら <strong>B側</strong>、m &lt; n なら <strong>A側</strong>へ飛びます。m = n では分母が 0 になり<strong>存在しません</strong>。";
+        document.getElementById("t11-m").oninput = e => { S.t11.m = +e.target.value; this.render(); };
+        document.getElementById("t11-n").oninput = e => { S.t11.n = +e.target.value; this.render(); };
+        const setMN = (m, n) => { S.t11.m = m; S.t11.n = n; document.getElementById("t11-m").value = m; document.getElementById("t11-n").value = n; this.render(); };
+        document.getElementById("t11-gt").onclick = () => setMN(3, 1);
+        document.getElementById("t11-lt").onclick = () => setMN(1, 3);
+        document.getElementById("t11-eq").onclick = () => setMN(2, 2);
+      } else {
+        setLegend([["#4f46e5", "頂点 A, B, C (ドラッグ可)"], ["#059669", "重心 G"]]);
+        body.innerHTML = `
+          <div class="status st-em">重心 G は3本の中線の交点（各中線を 2 : 1 に内分）</div>
+          <div class="eq-box" id="t11-ginfo"></div>
+          <div class="btn-row"><button class="btn" id="t11-trst">三角形をリセット</button></div>`;
+        document.getElementById("t11-exp").innerHTML = "<strong>💡 重心公式：</strong>G = ((x₁+x₂+x₃)/3, (y₁+y₂+y₃)/3)。辺 BC の中点 M と頂点 A を 2:1 に内分すると 3頂点の平均になります。";
+        document.getElementById("t11-trst").onclick = () => { Object.assign(S.t11, { ax: -3, ay: -1, bx: 3, by: -2, cx: 0, cy: 3.5 }); this.render(); };
+      }
+
+      dragHandler = (ev, p) => {
+        if (ev === "up") { S.t11.target = null; return; }
+        if (ev === "down") {
+          const list = isDiv ? [["A", S.t11.ax, S.t11.ay], ["B", S.t11.bx, S.t11.by]] : [["A", S.t11.ax, S.t11.ay], ["B", S.t11.bx, S.t11.by], ["C", S.t11.cx, S.t11.cy]];
+          let best = null, md = 0.9;
+          list.forEach(([k, x, y]) => { const d = Math.hypot(p.gx - x, p.gy - y); if (d < md) { md = d; best = k; } });
+          S.t11.target = best;
+        }
+        if (!S.t11.target) return;
+        const x = clamp(p.gx, -5.5, 5.5), y = clamp(p.gy, -5.5, 5.5);
+        if (S.t11.target === "A") { S.t11.ax = x; S.t11.ay = y; }
+        else if (S.t11.target === "B") { S.t11.bx = x; S.t11.by = y; }
+        else { S.t11.cx = x; S.t11.cy = y; }
+        this.render();
+      };
+      this.render();
+    },
+    render() {
+      const cs = currentCS, { mode, m, n, ax, ay, bx, by, cx, cy } = S.t11;
+      drawGrid(cs);
+      if (mode === "div") {
+        document.getElementById("t11-mv").textContent = m;
+        document.getElementById("t11-nv").textContent = n;
+        drawInfLine(cs, by - ay, -(bx - ax), bx * ay - ax * by, "#cbd5e1", 1.8, "5,4");
+        drawSeg(cs, ax, ay, bx, by, "#4f46e5", 2.6);
+        const px = (n * ax + m * bx) / (m + n), py = (n * ay + m * by) / (m + n);
+        document.getElementById("t11-pc").textContent = `(${fmt(px)}, ${fmt(py)})`;
+        const st = document.getElementById("t11-st"), qc = document.getElementById("t11-qc");
+        if (m === n) {
+          st.className = "status st-ro"; st.textContent = "m = n：外分点 Q は存在しない（無限遠へ飛ぶ！）";
+          qc.textContent = "存在しない";
+        } else {
+          const qx = (-n * ax + m * bx) / (m - n), qy = (-n * ay + m * by) / (m - n);
+          qc.textContent = `(${fmt(qx)}, ${fmt(qy)})`;
+          st.className = "status " + (m > n ? "st-em" : "st-am");
+          st.textContent = m > n ? `m > n (${m}:${n})：外分点 Q は B 側に飛ぶ！` : `m < n (${m}:${n})：外分点 Q は A 側に飛ぶ！`;
+          if (Math.abs(qx) <= 5.8 && Math.abs(qy) <= 5.8) drawPt(cs, qx, qy, "#d97706", "外分点Q", 6.5);
+        }
+        drawPt(cs, px, py, "#059669", "内分点P", 6.5, 8, 16);
+        drawPt(cs, ax, ay, "#4f46e5", "A", 7, -14, -8);
+        drawPt(cs, bx, by, "#4f46e5", "B", 7);
+      } else {
+        svg.appendChild(el("polygon", { points: `${cs.sx(ax)},${cs.sy(ay)} ${cs.sx(bx)},${cs.sy(by)} ${cs.sx(cx)},${cs.sy(cy)}`, fill: "rgba(79,70,229,0.08)", stroke: "#4f46e5", "stroke-width": 2.4 }));
+        [[ax, ay, (bx + cx) / 2, (by + cy) / 2], [bx, by, (cx + ax) / 2, (cy + ay) / 2], [cx, cy, (ax + bx) / 2, (ay + by) / 2]].forEach(([x1, y1, x2, y2]) => {
+          drawSeg(cs, x1, y1, x2, y2, "#94a3b8", 1.6, "5,3");
+        });
+        const gx = (ax + bx + cx) / 3, gy = (ay + by + cy) / 3;
+        drawPt(cs, gx, gy, "#059669", "重心G", 7);
+        drawPt(cs, ax, ay, "#4f46e5", "A", 7); drawPt(cs, bx, by, "#4f46e5", "B", 7); drawPt(cs, cx, cy, "#4f46e5", "C", 7);
+        document.getElementById("t11-ginfo").innerHTML = `A(${fmt(ax,1)},${fmt(ay,1)}), B(${fmt(bx,1)},${fmt(by,1)}), C(${fmt(cx,1)},${fmt(cy,1)})<br>重心 G = <strong style="color:var(--emerald)">(${fmt(gx)}, ${fmt(gy)})</strong>`;
+      }
+    }
+  },
+
+  {
+    name: "12. 距離公式の証明",
+    title: "12. 点と直線の距離の公式（視覚的証明）",
+    desc: "なぜ分母に √(a²+b²) が現れるのかを、点 P のドラッグと 3ステップの相似図形で直感的に証明します。",
+    init() {
+      currentCS = makeCS(-5, 5, -5, 5);
+      setLegend([["#e11d48", "垂線 PH = d (Pドラッグ可)"], ["#4f46e5", "縦の線分 PQ"], ["#059669", "相似な直角三角形"]]);
+      ctrlCol.innerHTML = `
+        <div class="card">
+          <div class="mode-bar">
+            <button class="mode-btn ${S.t12.step === 1 ? "active" : ""}" data-s="1">Step 1<br>縦線 PQ</button>
+            <button class="mode-btn ${S.t12.step === 2 ? "active" : ""}" data-s="2">Step 2<br>相似三角形</button>
+            <button class="mode-btn ${S.t12.step === 3 ? "active" : ""}" data-s="3">Step 3<br>公式導出</button>
+          </div>
+          <div class="eq-box" id="t12-eq"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>係数 a</span><span class="val-b" id="t12-av"></span></div><input type="range" id="t12-a" min="-3" max="3" step="0.5" value="${S.t12.a}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>係数 b (b &gt; 0)</span><span class="val-b" id="t12-bv"></span></div><input type="range" id="t12-b" min="0.5" max="3" step="0.5" value="${S.t12.b}"></div>
+          <div class="ctrl"><div class="ctrl-lbl"><span>定数項 c</span><span class="val-b" id="t12-cv"></span></div><input type="range" id="t12-c" min="-4" max="4" step="0.5" value="${S.t12.c}"></div>
+        </div>
+        <div class="card"><div class="explain" id="t12-proof"></div></div>`;
+      ctrlCol.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { S.t12.step = +b.dataset.s; this.init(); });
+      const bind = (id, k) => document.getElementById(id).oninput = e => { S.t12[k] = +e.target.value; this.render(); };
+      bind("t12-a", "a"); bind("t12-b", "b"); bind("t12-c", "c");
+      dragHandler = (ev, p) => {
+        if (ev === "up") return;
+        S.t12.px = clamp(p.gx, -4.5, 4.5); S.t12.py = clamp(p.gy, -4.5, 4.5);
+        this.render();
+      };
+      this.render();
+    },
+    render() {
+      const { a, b, c, px, py, step } = S.t12, cs = currentCS;
+      document.getElementById("t12-av").textContent = fmt(a, 1);
+      document.getElementById("t12-bv").textContent = fmt(b, 1);
+      document.getElementById("t12-cv").textContent = fmt(c, 1);
+
+      const val = a * px + b * py + c, norm = Math.sqrt(a * a + b * b), d = Math.abs(val) / norm;
+      const yQ = -(a * px + c) / b, pq = Math.abs(py - yQ);
+      const hx = px - a * val / (a * a + b * b), hy = py - b * val / (a * a + b * b);
+      document.getElementById("t12-eq").innerHTML = `直線：${fmt(a,1)}x + ${fmt(b,1)}y ${c >= 0 ? "+ " + fmt(c,1) : "− " + fmt(-c,1)} = 0<br>P(${fmt(px,1)}, ${fmt(py,1)}) ／ 距離 d = <strong style="color:var(--rose)">${fmt(d)}</strong>`;
+
+      drawGrid(cs);
+      drawInfLine(cs, a, b, c, "#334155", 2.4);
+
+      // Step 1以上：縦線 PQ と 垂線 PH
+      svg.appendChild(el("polygon", { points: `${cs.sx(px)},${cs.sy(py)} ${cs.sx(hx)},${cs.sy(hy)} ${cs.sx(px)},${cs.sy(yQ)}`, fill: "rgba(79,70,229,0.14)" }));
+      drawSeg(cs, px, py, px, yQ, "#4f46e5", 2.4, "5,3");
+      drawSeg(cs, px, py, hx, hy, "#e11d48", 2.8);
+      drawPt(cs, hx, hy, "#e11d48", "H", 4.5, -14, 14);
+      drawPt(cs, px, yQ, "#4f46e5", "Q", 4.5, 8, 14);
+
+      // Step 2以上：相似な直角三角形 (1 : |a/b| : √(a²+b²)/|b|)
+      if (step >= 2) {
+        const bx = -2.5, by = -(a * bx + c) / b, sc = 1.6 / norm;
+        const ex = bx + b * sc, ey = by - a * sc;
+        svg.appendChild(el("polygon", { points: `${cs.sx(bx)},${cs.sy(by)} ${cs.sx(ex)},${cs.sy(by)} ${cs.sx(ex)},${cs.sy(ey)}`, fill: "rgba(5,150,105,0.22)", stroke: "#059669", "stroke-width": 2 }));
+        svg.appendChild(el("text", { x: cs.sx((bx + ex) / 2) - 8, y: cs.sy(by) + 14, fill: "#059669", "font-size": "11", "font-weight": "bold" }, "|b|"));
+        svg.appendChild(el("text", { x: cs.sx(ex) + 5, y: cs.sy((by + ey) / 2) + 4, fill: "#059669", "font-size": "11", "font-weight": "bold" }, "|a|"));
+      }
+      drawPt(cs, px, py, "#e11d48", "P", 7);
+
+      const pf = document.getElementById("t12-proof");
+      if (step === 1) {
+        pf.innerHTML = `<strong>Step 1（縦の線分 PQ）：</strong>点 Q は直線上なので y<sub>Q</sub> = −(ax₁+c)/b。よって縦の長さは <strong>PQ = |y₁ − y<sub>Q</sub>| = |ax₁ + by₁ + c| / |b| = ${fmt(Math.abs(val))} / ${fmt(b,1)} = ${fmt(pq)}</strong> となります。`;
+      } else if (step === 2) {
+        pf.innerHTML = `<strong>Step 2（相似な直角三角形）：</strong>直線の傾き −a/b から、緑の直角三角形の辺の比は <strong>1 : |a/b| : √(a²+b²)/|b|</strong>（すなわち <strong>|b| : |a| : √(a²+b²)</strong>）。△PHQ はこれと相似なので、<strong>d : PQ = |b| : √(a²+b²)</strong> です。`;
+      } else {
+        pf.innerHTML = `<strong>Step 3（|b| が約分されて完成！）：</strong><br>d = PQ × |b| / √(a²+b²) = (|ax₁+by₁+c| / |b|) × (|b| / √(a²+b²))<br><strong>|b| が約分</strong>されて <strong>d = |ax₁ + by₁ + c| / √(a²+b²) = ${fmt(Math.abs(val))} / ${fmt(norm)} = ${fmt(d)}</strong> が導かれます！`;
+      }
+    }
+  },
+
+  {
+    name: "13. 翻訳クイズ",
+    title: "13. 図形⇄式 翻訳チェック（全14問・4択）",
+    desc: "全12テーマの「図形のイメージ ⇄ 数式の操作」の対応関係を4択クイズで総仕上げしましょう。",
+    init() { renderQuiz(); }
+  }
+];
+
+/* =========================================================
+   タブ13：全14問クイズデータ & 描画
+   ========================================================= */
+const QUIZ = [
+  { q: "1. 円と直線が接する条件を求める際、最も計算が楽になりやすい翻訳は？", opts: ["連立して判別式 D = 0 を展開する", "中心と直線の距離 d を求め、d = r とおく", "直線の傾きと半径をかけて −1 とおく", "y = 0 を代入して解く"], a: 1, ex: "中心と直線の距離公式を使い d = r とおくのが最も高速で計算ミスが少ないです。" },
+  { q: "2. 軌跡の問題で文字消去したあとに「除外点」を調べる理由は？", opts: ["文字消去は必要条件にすぎず、対応する実数パラメータが存在しない点が混ざる可能性があるから", "円は必ず原点を除くルールがあるから", "交点は必ず2個あるから", "y 座標が負になる点は描けないから"], a: 0, ex: "文字消去だけでは逆（十分条件）が保証されないため、実数存在条件の確認が必要です。" },
+  { q: "3. アポロニウスの円（AP : BP = k : 1）の軌跡が「直線」になるのは？", opts: ["k = 0 のとき", "k = 1 のとき（垂直二等分線）", "k = 2 のとき", "k < 0 のとき"], a: 1, ex: "k = 1 のとき AP = BP となり、2乗の項が消えて線分 AB の垂直二等分線になります。" },
+  { q: "4. 領域 D 内で x + y の最大値を求めるとき、x + y = k とおきます。k の図形的意味は？", opts: ["直線 y = −x + k の傾き", "直線 y = −x + k の y 切片", "原点からの距離", "領域 D の面積"], a: 1, ex: "y = −x + k と変形すると、k は傾き −1 の直線の y 切片を表します。" },
+  { q: "5. 円の外部の点 P(x₁, y₁) に対し、式 x₁x + y₁y = r² が表す図形は？", opts: ["点 P を通る接線そのもの", "点 P から引いた2本の接線の「2接点を結ぶ直線（極線）」", "原点と P を結ぶ直線", "P を中心とする円"], a: 1, ex: "円外の点に対しては、2つの接点を結ぶ直線（極線）の方程式になります。" },
+  { q: "6. 2円の束 kC₁ + C₂ = 0 について正しい記述は？", opts: ["k = −1 のとき、x², y² が消えて2交点を通る直線（根軸）になる", "k = 0 のとき、円 C₁ になる", "C₁ も C₂ もすべて表せる", "どんな k でも必ず円になる"], a: 0, ex: "k = −1 で2次の項が消えて直線になります。また kC₁ + C₂ = 0 は C₁ 自体は表せません。" },
+  { q: "7. 逆像法で点 (X, Y) が直線 y = 2tx − t² の通過領域に含まれるための条件は？", opts: ["t の2次方程式 t² − 2Xt + Y = 0 が実数解を持つ（D ≥ 0）", "X > 0 かつ Y > 0", "t = 0 を代入して成り立つ", "X² + Y² = 1"], a: 0, ex: "点 (X, Y) を通る実数 t が1つでも存在すればよいので、判別式 D ≥ 0 が条件です。" },
+  { q: "8. 2つの円が「外接する」とき、中心間距離 d と共通接線の本数は？", opts: ["d = r₁ + r₂、共通接線は 3本", "d = r₁ + r₂、共通接線は 2本", "d = |r₁ − r₂|、共通接線は 1本", "d > r₁ + r₂、共通接線は 4本"], a: 0, ex: "外接のときは d = r₁ + r₂ で、共通外接線2本＋共通内接線1本の計3本です。" },
+  { q: "9. 2つの円が「2点で交わる」とき、共通接線は何本引ける？", opts: ["4本", "3本", "2本", "1本"], a: 2, ex: "2点で交わるとき（|r₁−r₂| < d < r₁+r₂）は、共通外接線が2本だけ引けます。" },
+  { q: "10. 【傾き型】領域 D 内で分数式 y / (x + 1) = k の最大値を求めるとき、k の意味は？", opts: ["定点 (−1, 0) と点 (x, y) を結ぶ直線の傾き", "点 (1, 0) を中心とする円の半径", "直線 y = x + 1 の切片", "2点間の距離"], a: 0, ex: "y − 0 = k(x − (−1)) と見れば、定点 (−1, 0) を通る直線の傾きを表します。" },
+  { q: "11. 【積の領域】不等式 f(x, y)・g(x, y) ≤ 0 が市松模様になる理由は？", opts: ["境界を1本またぐたびに f または g の符号が反転し、積の符号も反転するから", "常に原点を含むから", "2つの図形が直交するから", "f と g が常に正になるから"], a: 0, ex: "境界線をまたぐと一方の符号だけが入れ替わるため、正×負と正×正・負×負が交互に現れます。" },
+  { q: "12. 【折れ線の最短距離】直線 l 上の点 P で AP + PB を最小にするため対称点 A' をとる理由は？", opts: ["常に AP = A'P が成り立ち、A'P + PB ≥ A'B（一直線）に帰着できるから", "A'B の長さが常に 0 になるから", "三角形 ABP が正三角形になるから", "P が常に原点になるから"], a: 0, ex: "対称軸 l 上のどの点 P でも AP = A'P なので、折れ線を線分 A'B の長さに置き換えられます。" },
+  { q: "13. 【外分点】線分 AB を m : n に外分する点 Q について、m < n のとき Q はどこにある？", opts: ["線分 AB の内側", "線分 AB の延長上で、点 A に近い側（A側）", "線分 AB の延長上で、点 B に近い側（B側）", "AB の中点"], a: 1, ex: "AQ : QB = m : n なので、m < n なら AQ < QB となり、点 A の外側に位置します。" },
+  { q: "14. 【距離公式の証明】d = |ax₁ + by₁ + c| / √(a² + b²) の分母に √(a² + b²) が現れる理由は？", opts: ["縦線 PQ と垂線 PH の比が、直線の傾きを作る直角三角形（斜辺 √(a²+b²)）と相似だから", "直線の長さが √(a² + b²) だから", "原点との距離が常に √(a² + b²) だから", "x と y の積を消すため"], a: 0, ex: "PQ = |ax₁+by₁+c|/|b| に相似比 |b|/√(a²+b²) を掛けると |b| が約分され、公式が導かれます。" }
+];
+
+function renderQuiz() {
+  const qv = document.getElementById("quiz-view"), st = S.q;
+  if (st.idx >= QUIZ.length) {
+    qv.innerHTML = `<div class="card" style="text-align:center;padding:28px;">
+      <div style="font-weight:700;color:var(--sub);">翻訳チェック完了！</div>
+      <div style="font-size:2.4rem;font-weight:900;color:var(--indigo);margin:10px 0;">${st.score} / ${QUIZ.length}</div>
+      <p style="color:var(--sub);margin-bottom:18px;">${st.score === QUIZ.length ? "全問正解！図形と方程式の翻訳センスが完璧です！" : "間違えたテーマのタブに戻って、グラフを動かしながら確認してみましょう！"}</p>
+      <button class="btn btn-p" id="q-retry">🔄 もう一度チャレンジ</button>
+    </div>`;
+    document.getElementById("q-retry").onclick = () => { S.q = { idx: 0, score: 0, answered: false }; renderQuiz(); };
+    return;
+  }
+  const item = QUIZ[st.idx];
+  qv.innerHTML = `<div class="card">
+    <div class="q-prog"><span>第 ${st.idx + 1} 問 / 全 ${QUIZ.length} 問</span><div class="q-bar"><div class="q-fill" style="width:${(st.idx / QUIZ.length) * 100}%"></div></div><span>正解: ${st.score}</span></div>
+    <div class="q-text">${item.q}</div>
+    <div class="q-opts">${item.opts.map((o, i) => `<button class="q-opt" data-i="${i}">${o}</button>`).join("")}</div>
+    <div id="q-fb" class="q-fb" style="display:none;"></div>
+  </div>`;
+  qv.querySelectorAll(".q-opt").forEach(btn => btn.onclick = () => {
+    const i = +btn.dataset.i, ok = i === item.a;
+    qv.querySelectorAll(".q-opt").forEach((b, idx) => { b.disabled = true; if (idx === item.a) b.classList.add("ok"); });
+    if (ok) st.score++; else btn.classList.add("ng");
+    const fb = document.getElementById("q-fb");
+    fb.style.display = "block";
+    fb.innerHTML = `<div style="font-weight:800;margin-bottom:6px;color:${ok ? "var(--emerald)" : "var(--rose)"}">${ok ? "⭕ 正解！ナイス翻訳です！" : "❌ おしい！ここがポイント"}</div>
+      <div style="font-size:0.88rem;color:var(--sub);margin-bottom:12px;">${item.ex}</div>
+      <button class="btn btn-p" id="q-next" style="width:100%;">${st.idx < QUIZ.length - 1 ? "次の問題へ →" : "結果を見る →"}</button>`;
+    document.getElementById("q-next").onclick = () => { st.idx++; renderQuiz(); };
+  });
+}
+
+/* =========================================================
+   ナビゲーション初期化
+   ========================================================= */
+const tabBar = document.getElementById("tab-bar");
+TABS.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.className = "tab-btn"; b.textContent = t.name;
+  b.onclick = () => switchTab(i);
+  tabBar.appendChild(b);
+});
+
+function switchTab(idx) {
+  stopAnim(); dragHandler = null;
+  activeTab = (idx + TABS.length) % TABS.length;
+  const tab = TABS[activeTab];
+  tabBar.querySelectorAll(".tab-btn").forEach((b, i) => {
+    b.classList.toggle("active", i === activeTab);
+    if (i === activeTab) b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  });
+  document.getElementById("sec-title").textContent = tab.title;
+  document.getElementById("sec-desc").textContent = tab.desc;
+  document.getElementById("foot-info").textContent = `${activeTab + 1} / ${TABS.length}：${tab.name.replace(/^\d+\.\s*/, "")}`;
+
+  const isQuiz = activeTab === TABS.length - 1;
+  document.getElementById("lab-view").style.display = isQuiz ? "none" : "grid";
+  document.getElementById("quiz-view").style.display = isQuiz ? "block" : "none";
+  canvas.style.display = "none";
+  tab.init();
+}
+
+document.getElementById("prev-btn").onclick = () => switchTab(activeTab - 1);
+document.getElementById("next-btn").onclick = () => switchTab(activeTab + 1);
+
+switchTab(0);
+</script>
 </body>
 </html>
